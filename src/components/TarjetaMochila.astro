@@ -109,12 +109,29 @@ const conBoton = agregarRapido && mochila.disponible && mochila.tipo === 'unica'
   .agregar-rapido {
     margin-top: 0.75rem; align-self: flex-start;
     display: inline-flex; align-items: center; justify-content: center; gap: 0.35rem;
+    min-height: 40px;
     font: inherit; font-size: 0.85rem; font-weight: 600; cursor: pointer;
     padding: 0.5rem 1rem; border-radius: 999px;
     border: 1.5px solid var(--cafe); background: transparent; color: var(--cafe);
-    transition: background-color 0.2s, color 0.2s, border-color 0.2s;
+    transition: background-color 0.2s, color 0.2s, border-color 0.2s, transform 0.15s;
   }
-  .agregar-rapido:hover { background: var(--cafe); color: var(--blanco); }
+  @media (hover: hover) {
+    .agregar-rapido:hover { background: var(--cafe); color: var(--blanco); }
+  }
+  .agregar-rapido:active { transform: scale(0.97); }
   .agregar-rapido[data-agregada='true'] { background: var(--oliva); border-color: var(--oliva); color: var(--blanco); }
-  @media (max-width: 480px) { .agregar-rapido { align-self: stretch; } }
+  @media (max-width: 600px) {
+    .cinta {
+      top: 0.5rem; left: 0.5rem;
+      font-size: 0.6rem; letter-spacing: 0.1em; padding: 0.22rem 0.55rem;
+    }
+    .tarjeta-cuerpo { padding: 0.6rem 0.05rem 0; }
+    h3 { font-size: 1rem; line-height: 1.2; margin-bottom: 0.25rem; }
+    .tarjeta-datos { flex-direction: column; gap: 0.15rem; font-size: 0.78rem; }
+    .tarjeta-precio { font-size: 0.88rem; }
+    .agregar-rapido {
+      margin-top: 0.6rem; align-self: stretch;
+      padding: 0.45rem 0.75rem; font-size: 0.82rem;
+    }
+  }
 </style>

@@ -67,6 +67,7 @@ const pasos = [
     <div class="contenedor comunidades-interior" data-revelar>
       <span class="sobretitulo">De dónde vienen</span>
       <h2 id="titulo-comunidades">Tres comunidades, tres formas de tejer</h2>
+      <p class="comunidades-pista" aria-hidden="true">Desliza para conocerlas →</p>
       <ul class="comunidades-lista">
         {COMUNIDADES.map((c) => (
           <li>
@@ -99,8 +100,10 @@ const pasos = [
       {pasos.map((p) => (
         <li>
           <span class="paso-numero" aria-hidden="true">{p.n}</span>
-          <h3>{p.titulo}</h3>
-          <p>{p.texto}</p>
+          <div class="paso-cuerpo">
+            <h3>{p.titulo}</h3>
+            <p>{p.texto}</p>
+          </div>
         </li>
       ))}
     </ol>
@@ -124,28 +127,36 @@ const pasos = [
     background: linear-gradient(90deg, rgb(74 32 17 / 0.55) 0%, rgb(74 32 17 / 0.2) 55%, rgb(74 32 17 / 0) 100%);
   }
   .portada .sobretitulo { color: var(--blanco); opacity: 1; }
-  @media (max-width: 700px) {
-    /* En celular el texto ocupa todo el ancho: velo terracota oscuro parejo para mantener el contraste */
-    .portada::before { background: rgb(74 32 17 / 0.45); }
-    .portada-fondo { object-position: 78% center; }
-  }
   .portada-texto { max-width: 44rem; margin-inline: max(var(--margen), calc((100% - var(--ancho)) / 2)); }
   .portada-texto h1 { text-shadow: 0 2px 24px rgb(46 33 23 / 0.35); }
   .portada-texto p { font-size: clamp(1.05rem, 2vw, 1.3rem); max-width: 34ch; }
   .portada-acciones { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.75rem; }
   .portada .boton-contorno { color: var(--blanco); }
-  .portada .boton-contorno:hover { background: rgb(255 250 242 / 0.12); }
+  @media (hover: hover) {
+    .portada .boton-contorno:hover { background: rgb(255 250 242 / 0.12); }
+  }
+  @media (max-width: 700px) {
+    /* En celular el texto ocupa todo el ancho: velo terracota oscuro parejo para mantener el contraste */
+    .portada {
+      min-height: min(74svh, 540px);
+      padding-block: 3rem 3.5rem;
+    }
+    .portada::before { background: rgb(74 32 17 / 0.48); }
+    .portada-fondo { object-position: 78% center; }
+    .portada-texto h1 { font-size: clamp(2.15rem, 9vw, 2.9rem); }
+    .portada-texto p { font-size: 1rem; margin-bottom: 0; }
+    .portada-acciones { flex-direction: column; align-items: stretch; gap: 0.65rem; margin-top: 1.5rem; }
+  }
 
   /* ---------- franja ---------- */
   .franja { background: var(--cafe); color: var(--arena); }
   .franja ul {
-    display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem 1.5rem;
-    list-style: none; margin-block: 0; padding-block: 1rem;
+    display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 0.45rem 1.25rem;
+    list-style: none; margin-block: 0; padding-block: 0.95rem;
     font-size: 0.8rem; letter-spacing: 0.2em; text-transform: uppercase;
   }
   @media (max-width: 600px) {
-    .franja ul { flex-direction: column; align-items: center; gap: 0.35rem; font-size: 0.72rem; }
-    .franja li[aria-hidden='true'] { display: none; }
+    .franja ul { gap: 0.3rem 0.65rem; padding-block: 0.8rem; font-size: 0.68rem; letter-spacing: 0.12em; }
   }
 
   /* ---------- secciones ---------- */
@@ -153,17 +164,22 @@ const pasos = [
   .seccion-cabecera { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 1rem; margin-bottom: 2.5rem; }
   .seccion-cabecera h2 { margin: 0; }
   .ver-todo { font-weight: 600; text-decoration: none; border-bottom: 1.5px solid currentColor; padding-bottom: 0.15rem; }
+  @media (max-width: 600px) {
+    .seccion { padding-block: 2.75rem; }
+    .seccion-cabecera { margin-bottom: 1.5rem; gap: 0.5rem 1rem; }
+    .ver-todo { font-size: 0.92rem; }
+  }
 
   /* ---------- comunidades ---------- */
   .comunidades { background: var(--terracota); color: var(--blanco); }
   .comunidades .sobretitulo { color: var(--arena); }
-  .comunidades-interior { text-align: center; }
-  .comunidades-interior { padding-block: clamp(3.5rem, 8vw, 6rem); }
+  .comunidades-interior { text-align: center; padding-block: clamp(3.5rem, 8vw, 6rem); }
+  .comunidades-pista { display: none; }
   .comunidades-lista {
     display: grid; gap: clamp(2.5rem, 5vw, 3.5rem) clamp(1.5rem, 4vw, 3rem); list-style: none; padding: 0; margin: 3rem 0 0;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
   }
-  /* Sin tarjetas: cada comunidad es una columna libre sobre el terracota */
+  /* Sin tarjetas en escritorio: cada comunidad es una columna libre sobre el terracota */
   .comunidad { display: flex; flex-direction: column; align-items: center; height: 100%; text-align: center; text-decoration: none; }
   /* Marco en arco, como una puerta colonial, con el sol del logo */
   .arco {
@@ -174,7 +190,7 @@ const pasos = [
     transition: transform 0.4s, box-shadow 0.4s;
   }
   .arco-sol { position: absolute; inset: 30% 25%; width: 50%; height: 40%; opacity: 0.85; }
-  @media (prefers-reduced-motion: no-preference) {
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
     .comunidad:hover .arco { transform: translateY(-6px); box-shadow: 0 0 0 6px rgb(255 250 242 / 0.22), 0 30px 48px -24px rgb(46 33 23 / 0.7); }
   }
   .comunidad-region { font-size: 0.72rem; letter-spacing: 0.22em; text-transform: uppercase; color: var(--arena); }
@@ -182,6 +198,28 @@ const pasos = [
   .comunidad p { max-width: 30ch; opacity: 0.92; flex: 1; }
   .comunidad-enlace { font-weight: 600; border-bottom: 1.5px solid rgb(255 250 242 / 0.5); padding-bottom: 0.15rem; transition: border-color 0.2s; }
   .comunidad:hover .comunidad-enlace { border-color: var(--blanco); }
+  @media (max-width: 640px) {
+    .comunidades-interior { padding-block: 2.5rem; }
+    .comunidades-pista {
+      display: block; margin: 0.25rem 0 0; font-size: 0.82rem; color: var(--arena); opacity: 0.92;
+    }
+    /* Carrusel horizontal en celular: evita un scroll eterno y asoma la siguiente comunidad */
+    .comunidades-lista {
+      display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none;
+      gap: 0.9rem; margin: 1.5rem calc(var(--margen) * -1) 0;
+      padding: 0.25rem var(--margen) 0.5rem; scroll-padding-inline: var(--margen);
+    }
+    .comunidades-lista::-webkit-scrollbar { display: none; }
+    .comunidades-lista > li { flex: 0 0 78%; scroll-snap-align: start; }
+    .comunidad {
+      background: rgb(255 250 242 / 0.09); border: 1px solid rgb(255 250 242 / 0.16);
+      border-radius: 20px; padding: 1.5rem 1.25rem;
+    }
+    .arco { width: 120px; margin-bottom: 1rem; box-shadow: 0 0 0 5px rgb(255 250 242 / 0.12), 0 14px 24px -16px rgb(46 33 23 / 0.55); }
+    .comunidad h3 { font-size: 1.75rem; margin: 0.25rem 0 0.45rem; }
+    .comunidad p { font-size: 0.92rem; margin-bottom: 0.9rem; }
+    .comunidad-enlace { font-size: 0.92rem; }
+  }
 
   /* ---------- cómo comprar ---------- */
   .como-comprar { text-align: center; }
@@ -194,4 +232,15 @@ const pasos = [
   .paso-numero { font-family: var(--titulo); font-size: 3rem; line-height: 1; color: var(--oliva); display: block; margin-bottom: 1rem; }
   .pasos h3 { font-size: 1.6rem; }
   .pasos p { margin: 0; color: var(--cafe-medio); }
+  @media (max-width: 600px) {
+    .pasos { margin: 1.75rem 0; gap: 0.85rem; }
+    .pasos li {
+      display: grid; grid-template-columns: 2.9rem 1fr; column-gap: 0.85rem; align-items: start;
+      padding: 1.2rem 1.1rem;
+    }
+    .paso-numero { font-size: 2.15rem; margin-bottom: 0; padding-top: 0.1rem; }
+    .pasos h3 { font-size: 1.25rem; margin-bottom: 0.25rem; }
+    .pasos p { font-size: 0.92rem; line-height: 1.5; }
+    .como-comprar .boton { width: 100%; }
+  }
 </style>

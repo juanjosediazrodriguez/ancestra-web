@@ -240,7 +240,9 @@ const pasos = ['Tu carrito', 'Pedido por WhatsApp', 'Envío por Servientrega'];
     const okNombre = validar('nombre', cliente.nombre);
     const okCiudad = validar('ciudad', cliente.ciudad);
     if (!okNombre || !okCiudad) {
-      form.querySelector<HTMLInputElement>('[aria-invalid="true"]')?.focus();
+      const invalido = form.querySelector<HTMLInputElement>('[aria-invalid="true"]');
+      invalido?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      invalido?.focus({ preventScroll: true });
       return;
     }
     const carrito = leerCarrito();
@@ -259,9 +261,19 @@ const pasos = ['Tu carrito', 'Pedido por WhatsApp', 'Envío por Servientrega'];
   .cabecera h1 { margin: 0; font-size: clamp(2.4rem, 6vw, 3.8rem); }
   .pasos { display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; list-style: none; padding: 0; margin: 0; font-size: 0.88rem; color: var(--cafe-medio); }
   .pasos li { display: flex; align-items: center; gap: 0.45rem; }
-  .paso-n { width: 1.6rem; height: 1.6rem; border-radius: 50%; display: grid; place-items: center; font-size: 0.78rem; font-weight: 700; border: 1.5px solid currentColor; }
+  .paso-n { width: 1.6rem; height: 1.6rem; border-radius: 50%; display: grid; place-items: center; font-size: 0.78rem; font-weight: 700; border: 1.5px solid currentColor; flex-shrink: 0; }
   .pasos li[aria-current='step'] { color: var(--cafe); font-weight: 600; }
   .pasos li[aria-current='step'] .paso-n { background: var(--terracota); border-color: var(--terracota); color: var(--blanco); }
+  @media (max-width: 640px) {
+    .cabecera { padding-block: 1.5rem 1.25rem; gap: 0.9rem; }
+    .cabecera h1 { font-size: clamp(1.95rem, 8vw, 2.5rem); }
+    .pasos {
+      display: grid; grid-template-columns: repeat(3, 1fr); width: 100%;
+      gap: 0.45rem; text-align: center; font-size: 0.74rem; line-height: 1.25;
+      padding: 0.75rem 0.5rem; border-radius: var(--radio); background: rgb(232 220 198 / 0.5);
+    }
+    .pasos li { flex-direction: column; gap: 0.3rem; }
+  }
 
   /* ---------- vacío ---------- */
   .vacio { text-align: center; padding-block: 2rem 1rem; }
@@ -309,17 +321,29 @@ const pasos = ['Tu carrito', 'Pedido por WhatsApp', 'Envío por Servientrega'];
   }
   .lineas :global(.quitar:hover) { color: var(--terracota-oscuro); }
   @media (max-width: 600px) {
+    .disposicion { gap: 1.75rem; }
+    .vacio { padding-block: 1.25rem 0.5rem; }
+    .sugeridas { margin-top: 2.75rem; }
     /* Foto | info y, debajo, cantidad | precio */
-    .lineas :global(.linea) { grid-template-columns: 76px 1fr; grid-template-areas: 'foto info' 'foto acciones' 'foto lado'; }
-    .lineas :global(.linea-foto) { grid-area: foto; width: 76px; align-self: start; }
+    .lineas :global(.linea) {
+      grid-template-columns: 78px 1fr;
+      grid-template-areas: 'foto info' 'foto acciones' 'foto lado';
+      gap: 0.4rem 0.9rem; padding: 1rem 0;
+    }
+    .lineas :global(.linea-foto) { grid-area: foto; width: 78px; align-self: start; }
     .lineas :global(.linea-info) { grid-area: info; }
+    .lineas :global(.linea-nombre) { font-size: 1.12rem; }
+    .lineas :global(.linea-detalle) { font-size: 0.82rem; margin-top: 0.2rem; }
     .lineas :global(.linea-acciones) { grid-area: acciones; }
+    .lineas :global(.selector-boton) { width: 2.5rem; height: 2.5rem; }
     .lineas :global(.linea-lado) { grid-area: lado; flex-direction: row; justify-content: space-between; align-items: center; }
+    .lineas :global(.quitar) { min-height: 36px; padding: 0.35rem 0.5rem; margin-right: -0.5rem; }
   }
 
   /* ---------- resumen ---------- */
   .resumen { background: var(--blanco); border-radius: var(--radio); padding: 1.75rem; box-shadow: var(--sombra); }
   @media (min-width: 960px) { .resumen { position: sticky; top: calc(var(--alto-encabezado) + 1.5rem); } }
+  @media (max-width: 600px) { .resumen { padding: 1.25rem; } }
   .resumen h2 { font-size: 1.6rem; }
   .cuentas { margin: 0 0 1rem; display: grid; gap: 0.6rem; }
   .cuentas div { display: flex; justify-content: space-between; gap: 1rem; font-size: 0.95rem; }
@@ -336,15 +360,18 @@ const pasos = ['Tu carrito', 'Pedido por WhatsApp', 'Envío por Servientrega'];
   /* ---------- barra fija en celular ---------- */
   .barra-movil {
     position: fixed; inset-inline: 0; bottom: 0; z-index: 55;
-    display: flex; align-items: center; justify-content: space-between; gap: 1rem;
-    padding: 0.75rem var(--margen); background: rgb(255 250 242 / 0.96); backdrop-filter: blur(8px);
+    display: flex; align-items: center; justify-content: space-between; gap: 0.75rem;
+    padding: 0.7rem var(--margen) calc(0.7rem + env(safe-area-inset-bottom));
+    background: rgb(255 250 242 / 0.96); backdrop-filter: blur(8px);
+    border-top: 1px solid rgb(46 33 23 / 0.08);
     box-shadow: 0 -8px 24px -12px rgb(46 33 23 / 0.3);
   }
   .barra-movil[hidden] { display: none; }
-  .barra-movil p { margin: 0; font-size: 0.9rem; font-weight: 500; }
+  .barra-movil p { margin: 0; min-width: 0; font-size: 0.84rem; font-weight: 500; line-height: 1.3; }
+  .barra-movil .boton { flex-shrink: 0; padding: 0.7rem 1.05rem; min-height: 44px; font-size: 0.9rem; }
   @media (min-width: 960px) { .barra-movil { display: none !important; } }
   @media (max-width: 959px) {
     :global(.whatsapp-flotante) { display: none !important; }
-    :global(.pie) { padding-bottom: 4.5rem; }
+    :global(.pie) { padding-bottom: calc(5rem + env(safe-area-inset-bottom)); }
   }
 </style>

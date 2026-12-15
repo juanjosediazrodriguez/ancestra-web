@@ -202,18 +202,28 @@ const tipos = [
   .segmento input:focus-visible + span { outline: 3px solid var(--terracota); outline-offset: 2px; }
   .resultado { margin: 0; font-size: 0.88rem; color: var(--cafe-medio); white-space: nowrap; }
   @media (max-width: 760px) {
+    .cabecera { padding-block: 1.5rem 1rem; }
+    .cabecera p { font-size: 0.94rem; }
     .filtros { flex-direction: column; align-items: stretch; gap: 0; }
-    .pestanas { border-bottom: 1px solid rgb(46 33 23 / 0.12); }
-    .pestana span { font-size: 1.05rem; padding-block: 0.75rem 0.65rem; }
-    .controles { justify-content: space-between; }
-    .segmento span { padding-inline: 0.65rem; }
+    .pestanas { gap: 1.15rem; border-bottom: 1px solid rgb(46 33 23 / 0.12); }
+    .pestana span { font-size: 1.02rem; padding-block: 0.65rem 0.55rem; }
+    .controles { justify-content: space-between; gap: 0.45rem 0.75rem; padding-block: 0.5rem; }
+    .segmento span { padding: 0.36rem 0.65rem; font-size: 0.82rem; }
+  }
+  @media (max-width: 520px) {
+    .controles { flex-wrap: wrap; }
+    .segmentos { display: flex; flex: 1 1 100%; }
+    .segmento { flex: 1; text-align: center; }
+    .segmento span { display: block; padding: 0.4rem 0.45rem; font-size: 0.8rem; white-space: nowrap; }
+    .resultado { font-size: 0.8rem; width: 100%; text-align: right; }
+    .barra:global(.pegada) .resultado { display: none; }
   }
 
   .contenido { padding-top: 2rem; }
 
   /* ---------- rejilla ---------- */
-  .rejilla-catalogo { grid-template-columns: repeat(2, 1fr); column-gap: clamp(0.75rem, 2.5vw, 1.75rem); row-gap: clamp(1.75rem, 4vw, 3rem); }
-  @media (min-width: 860px) { .rejilla-catalogo { grid-template-columns: repeat(3, 1fr); } }
+  .rejilla-catalogo { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: clamp(0.75rem, 2.5vw, 1.75rem); row-gap: clamp(1.5rem, 4vw, 3rem); }
+  @media (min-width: 860px) { .rejilla-catalogo { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 
   .vacio { padding: 3rem 0; text-align: center; color: var(--cafe-medio); }
   .vacio p { font-family: var(--titulo); font-size: 1.4rem; color: var(--cafe); }
@@ -222,4 +232,9 @@ const tipos = [
   .vendidas-cabecera { margin-bottom: 2rem; max-width: 52ch; }
   .vendidas-cabecera h2 { font-size: clamp(1.8rem, 4vw, 2.5rem); }
   .vendidas-cabecera p { color: var(--cafe-medio); }
+  @media (max-width: 760px) {
+    .contenido { padding-top: 1.25rem; }
+    .vendidas { margin-top: 3rem; padding-top: 2rem; }
+    .vendidas-cabecera { margin-bottom: 1.25rem; }
+  }
 </style>

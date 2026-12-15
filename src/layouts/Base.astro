@@ -38,7 +38,7 @@ const enlaces = [
 <html lang="es">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="theme-color" content="#f5ede0" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <title>{tituloCompleto}</title>
@@ -101,7 +101,7 @@ const enlaces = [
     <footer class="pie">
       <Patron color="var(--terracota)" />
       <div class="pie-interior contenedor">
-        <div>
+        <div class="pie-identidad">
           <p class="pie-marca">Ancestra</p>
           <p class="pie-lema">Cada puntada guarda una memoria.</p>
         </div>
@@ -178,41 +178,79 @@ const enlaces = [
 
   nav ul { display: flex; align-items: center; gap: clamp(0.75rem, 3vw, 2rem); list-style: none; margin: 0; padding: 0; }
   nav a { text-decoration: none; font-weight: 500; padding: 0.3rem 0; border-bottom: 2px solid transparent; transition: border-color 0.2s; }
-  nav a:hover, nav a[aria-current='page'] { border-color: currentColor; }
-  .enlace-carrito { display: inline-flex; align-items: center; gap: 0.4rem; }
+  @media (hover: hover) {
+    nav a:hover { border-color: currentColor; }
+  }
+  nav a[aria-current='page'] { border-color: currentColor; }
+  .enlace-carrito { display: inline-flex; align-items: center; gap: 0.4rem; position: relative; }
   .contador {
     min-width: 1.4rem; height: 1.4rem; padding: 0 0.35rem; border-radius: 999px;
     display: inline-grid; place-items: center; font-size: 0.75rem; font-weight: 700;
     background: var(--terracota); color: var(--blanco);
   }
   .contador[hidden] { display: none; }
-  @media (max-width: 480px) {
-    .texto-carrito { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  @media (max-width: 600px) {
+    .encabezado-interior { gap: 0.5rem; }
     .marca-lema { display: none; }
-    .marca-nombre { font-size: 1.3rem; }
+    .marca-nombre { font-size: 1.25rem; letter-spacing: 0.18em; }
     /* El logo ya lleva al inicio */
     .enlace-inicio { display: none; }
+    nav ul { gap: 0.35rem; }
+    nav a {
+      display: inline-flex; align-items: center; min-height: 44px;
+      padding: 0 0.55rem; font-size: 0.95rem;
+    }
+    .texto-carrito { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+    .enlace-carrito {
+      min-width: 44px; justify-content: center; border-bottom: 0;
+      border-radius: 999px; padding: 0 0.65rem; gap: 0.3rem;
+      background: rgb(46 33 23 / 0.06);
+    }
+    .enlace-carrito[aria-current='page'] {
+      background: var(--cafe); color: var(--blanco); border-bottom: 0;
+    }
+    .contador { min-width: 1.25rem; height: 1.25rem; font-size: 0.7rem; }
   }
 
-  .pie { background: var(--cafe); color: var(--arena); margin-top: clamp(4rem, 10vw, 7rem); }
+  .pie { background: var(--cafe); color: var(--arena); margin-top: clamp(3.5rem, 9vw, 7rem); }
   .pie-interior {
     display: grid; gap: 2rem; padding-block: 3rem 2rem;
     grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
   }
   .pie-marca { font-family: var(--titulo); font-size: 2rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--blanco); margin: 0; }
-  .pie-lema { font-family: var(--titulo); font-style: italic; }
-  .pie-titulo { font-size: 0.75rem; letter-spacing: 0.22em; text-transform: uppercase; color: var(--blanco); font-weight: 600; }
-  .pie ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.4rem; }
-  .pie a { text-decoration: none; }
+  .pie-lema { font-family: var(--titulo); font-style: italic; margin: 0.35rem 0 0; }
+  .pie-titulo { font-size: 0.75rem; letter-spacing: 0.22em; text-transform: uppercase; color: var(--blanco); font-weight: 600; margin-bottom: 0.6rem; }
+  .pie ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.35rem; }
+  .pie a { display: inline-block; padding-block: 0.2rem; text-decoration: none; }
   .pie a:hover { text-decoration: underline; }
   .pie-legal { grid-column: 1 / -1; border-top: 1px solid rgb(232 220 198 / 0.2); padding-top: 1.5rem; font-size: 0.85rem; margin: 0; }
+  @media (max-width: 600px) {
+    .pie-interior {
+      grid-template-columns: 1fr 1fr;
+      gap: 1.75rem 1.25rem;
+      padding-block: 2.25rem calc(1.75rem + env(safe-area-inset-bottom));
+    }
+    .pie-identidad { grid-column: 1 / -1; }
+    .pie-marca { font-size: 1.6rem; }
+    .pie-legal { padding-top: 1.25rem; font-size: 0.8rem; }
+  }
 
   .whatsapp-flotante {
-    position: fixed; right: 1.25rem; bottom: 1.25rem; z-index: 60;
-    width: 3.5rem; height: 3.5rem; border-radius: 50%;
+    position: fixed;
+    right: max(1.1rem, env(safe-area-inset-right));
+    bottom: calc(1.1rem + env(safe-area-inset-bottom));
+    z-index: 60;
+    width: 3.4rem; height: 3.4rem; border-radius: 50%;
     display: grid; place-items: center;
     background: var(--oliva); color: var(--blanco); box-shadow: var(--sombra);
     transition: transform 0.2s;
   }
-  .whatsapp-flotante:hover { transform: scale(1.06); }
+  @media (hover: hover) {
+    .whatsapp-flotante:hover { transform: scale(1.06); }
+  }
+  .whatsapp-flotante:active { transform: scale(0.95); }
+  @media (max-width: 600px) {
+    .whatsapp-flotante { width: 3.15rem; height: 3.15rem; }
+    .whatsapp-flotante svg { width: 24px; height: 24px; }
+  }
 </style>

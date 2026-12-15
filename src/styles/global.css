@@ -26,7 +26,7 @@
 
 *, *::before, *::after { box-sizing: border-box; }
 
-html { scroll-behavior: smooth; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 
 body {
@@ -36,6 +36,7 @@ body {
   line-height: 1.65;
   color: var(--cafe);
   background: var(--crema);
+  overflow-x: clip;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -65,6 +66,7 @@ p { margin: 0 0 1em; text-wrap: pretty; }
 
 img { max-width: 100%; height: auto; display: block; }
 a { color: inherit; text-underline-offset: 0.2em; }
+a, button, input, select { touch-action: manipulation; }
 :focus-visible { outline: 3px solid var(--terracota); outline-offset: 3px; border-radius: 4px; }
 
 /* ---------- utilidades ---------- */
@@ -94,20 +96,24 @@ a { color: inherit; text-underline-offset: 0.2em; }
 /* ---------- botones ---------- */
 .boton {
   display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
+  min-height: 48px;
   border: 2px solid transparent; border-radius: 999px; cursor: pointer;
   background: var(--terracota); color: var(--blanco);
   padding: 0.85rem 1.6rem; font: inherit; font-weight: 600; font-size: 1rem;
   text-decoration: none; text-align: center;
-  transition: background-color 0.2s, transform 0.2s, box-shadow 0.2s;
+  transition: background-color 0.2s, transform 0.15s, box-shadow 0.2s;
 }
-.boton:hover { background: var(--terracota-oscuro); transform: translateY(-1px); box-shadow: var(--sombra); }
+@media (hover: hover) {
+  .boton:hover { background: var(--terracota-oscuro); transform: translateY(-1px); box-shadow: var(--sombra); }
+  .boton-oscuro:hover { background: #45321f; }
+  .boton-contorno:hover { background: rgb(46 33 23 / 0.06); }
+  .boton-claro:hover { background: var(--crema); }
+}
+.boton:active:not([disabled]):not([aria-disabled='true']) { transform: scale(0.98); }
 .boton[disabled], .boton[aria-disabled='true'] { opacity: 0.55; cursor: not-allowed; transform: none; }
 .boton-oscuro { background: var(--cafe); }
-.boton-oscuro:hover { background: #45321f; }
 .boton-contorno { background: transparent; color: currentColor; border-color: currentColor; }
-.boton-contorno:hover { background: rgb(46 33 23 / 0.06); }
 .boton-claro { background: var(--blanco); color: var(--cafe); }
-.boton-claro:hover { background: var(--crema); }
 
 /* ---------- etiquetas ---------- */
 .etiqueta {
@@ -119,9 +125,10 @@ a { color: inherit; text-underline-offset: 0.2em; }
 /* ---------- formularios ---------- */
 label { display: block; font-weight: 600; font-size: 0.95rem; margin-bottom: 0.35rem; }
 input, select {
-  font: inherit; width: 100%;
-  padding: 0.75rem 0.9rem; border: 1.5px solid rgb(46 33 23 / 0.25); border-radius: 10px;
+  font: inherit; font-size: max(1rem, 16px); width: 100%; min-height: 48px;
+  padding: 0.7rem 0.9rem; border: 1.5px solid rgb(46 33 23 / 0.25); border-radius: 10px;
   background: var(--blanco); color: var(--cafe);
+  scroll-margin-top: calc(var(--alto-encabezado) + 2.5rem);
   transition: border-color 0.2s;
 }
 input:hover, select:hover { border-color: rgb(46 33 23 / 0.45); }
@@ -132,6 +139,23 @@ input[aria-invalid='true'] { border-color: var(--terracota-oscuro); }
   display: grid; gap: clamp(1rem, 2.5vw, 2rem);
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr));
   list-style: none; padding: 0; margin: 0;
+}
+
+@media (max-width: 600px) {
+  :root {
+    --alto-encabezado: 3.6rem;
+    --margen: 1rem;
+    --radio: 12px;
+  }
+  body { font-size: 1rem; line-height: 1.6; }
+  h1 { font-size: clamp(2.05rem, 8.2vw, 2.75rem); line-height: 1.1; }
+  h2 { font-size: clamp(1.65rem, 6.2vw, 2.2rem); line-height: 1.14; }
+  .sobretitulo { font-size: 0.7rem; letter-spacing: 0.18em; margin-bottom: 0.5rem; }
+  .rejilla {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 0.75rem;
+    row-gap: 1.5rem;
+  }
 }
 
 /* ---------- aparición al bajar (solo con JS y sin "reducir movimiento") ---------- */

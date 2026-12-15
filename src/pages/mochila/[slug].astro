@@ -48,17 +48,40 @@ const comunidad = NOMBRE_COMUNIDAD[mochila.comunidad];
     <div class="ficha">
       <div class="galeria-contenedor">
         {mochila.fotos.length > 0 ? (
-          <ul class="galeria" aria-label={`Fotos de ${mochila.nombre}`} tabindex="0">
-            {mochila.fotos.map((f, i) => (
-              <li>
-                <img src={f.url} alt={f.alt} width={f.ancho} height={f.alto} loading={i === 0 ? 'eager' : 'lazy'} fetchpriority={i === 0 ? 'high' : undefined} />
-              </li>
-            ))}
-          </ul>
+          <div class="galeria-marco">
+            <ul
+              class="galeria"
+              aria-label={`Fotos de ${mochila.nombre}`}
+              tabindex="0"
+              data-galeria
+              data-multiple={mochila.fotos.length > 1 ? 'true' : undefined}
+            >
+              {mochila.fotos.map((f, i) => (
+                <li data-foto-indice={i}>
+                  <img src={f.url} alt={f.alt} width={f.ancho} height={f.alto} loading={i === 0 ? 'eager' : 'lazy'} fetchpriority={i === 0 ? 'high' : undefined} />
+                </li>
+              ))}
+            </ul>
+            {mochila.fotos.length > 1 && (
+              <span class="galeria-contador" aria-hidden="true" data-galeria-contador>1 / {mochila.fotos.length}</span>
+            )}
+          </div>
         ) : (
           <div class="sin-foto" aria-hidden="true">Ancestra</div>
         )}
-        {mochila.fotos.length > 1 && <p class="pista">Desliza para ver las {mochila.fotos.length} fotos</p>}
+        {mochila.fotos.length > 1 && (
+          <div class="galeria-puntos" aria-label="Elegir foto" data-galeria-puntos>
+            {mochila.fotos.map((_, i) => (
+              <button
+                type="button"
+                class="galeria-punto"
+                aria-label={`Ver foto ${i + 1} de ${mochila.fotos.length}`}
+                aria-current={i === 0 ? 'true' : undefined}
+                data-ir-foto={i}
+              />
+            ))}
+          </div>
+        )}
       </div>
 
       <div class="detalle">
@@ -133,13 +156,16 @@ const comunidad = NOMBRE_COMUNIDAD[mochila.comunidad];
   </div>
 
   {mochila.disponible && (
-    <div class="barra-movil">
-      <div>
-        <p class="barra-nombre">{mochila.nombre}</p>
-        <p class="barra-precio">{formatearPrecio(mochila.precio)}</p>
+    <>
+      <div class="aviso-flotante" role="status" aria-live="polite" data-aviso-movil hidden></div>
+      <div class="barra-movil">
+        <div class="barra-info">
+          <p class="barra-nombre">{mochila.nombre}</p>
+          <p class="barra-precio">{formatearPrecio(mochila.precio)}</p>
+        </div>
+        <button class="boton barra-boton" type="submit" form="form-agregar" data-barra-boton>Agregar</button>
       </div>
-      <button class="boton" type="submit" form="form-agregar">Agregar</button>
-    </div>
+    </>
   )}
 </Base>
 
@@ -147,7 +173,20 @@ const comunidad = NOMBRE_COMUNIDAD[mochila.comunidad];
   import { agregar, fotoValida, type ItemCarrito } from '../../lib/carrito';
   import { guardarCarrito, leerCarrito } from '../../scripts/almacen';
 
+  function pintarConfirmacion(contenedor: HTMLElement) {
+    contenedor.replaceChildren();
+    contenedor.append(document.createTextNode('✓ Agregada al carrito. '));
+    const enlace = document.createElement('a');
+    enlace.href = '/carrito';
+    enlace.textContent = 'Ver carrito →';
+    contenedor.append(enlace);
+  }
+
+  let temporizadorAviso: number | undefined;
   const form = document.querySelector<HTMLFormElement>('[data-agregar]');
+  const avisoMovil = document.querySelector<HTMLElement>('[data-aviso-movil]');
+  const barraBoton = document.querySelector<HTMLButtonElement>('[data-barra-boton]');
+
   form?.addEventListener('submit', (e) => {
     e.preventDefault();
     const d = form.dataset;
@@ -165,39 +204,113 @@ const comunidad = NOMBRE_COMUNIDAD[mochila.comunidad];
     };
     guardarCarrito(agregar(leerCarrito(), item));
     const aviso = form.querySelector<HTMLElement>('[data-confirmacion]');
-    if (aviso) aviso.innerHTML = '✓ Agregada al carrito. <a href="/carrito">Ver carrito →</a>';
+    if (aviso) pintarConfirmacion(aviso);
+
+    if (barraBoton) {
+      barraBoton.textContent = item.tipo === 'unica' ? '✓ En el carrito' : '✓ Agregada';
+      barraBoton.dataset.agregada = 'true';
+    }
+    if (avisoMovil) {
+      pintarConfirmacion(avisoMovil);
+      avisoMovil.hidden = false;
+      window.clearTimeout(temporizadorAviso);
+      temporizadorAviso = window.setTimeout(() => { avisoMovil.hidden = true; }, 4500);
+    }
   });
+
+  // Indicador interactivo (contador y puntos) para la galería deslizable en celular
+  const galeria = document.querySelector<HTMLUListElement>('[data-galeria]');
+  const contador = document.querySelector<HTMLElement>('[data-galeria-contador]');
+  const puntos = [...document.querySelectorAll<HTMLButtonElement>('[data-ir-foto]')];
+  if (galeria && puntos.length > 1) {
+    const fotos = [...galeria.querySelectorAll<HTMLLIElement>('[data-foto-indice]')];
+    const marcarFoto = (indice: number) => {
+      if (contador) contador.textContent = `${indice + 1} / ${fotos.length}`;
+      puntos.forEach((p, i) => {
+        if (i === indice) p.setAttribute('aria-current', 'true');
+        else p.removeAttribute('aria-current');
+      });
+    };
+    const obs = new IntersectionObserver(
+      (entradas) => {
+        for (const entrada of entradas) {
+          if (entrada.isIntersecting) {
+            const i = Number((entrada.target as HTMLElement).dataset.fotoIndice ?? 0);
+            marcarFoto(i);
+          }
+        }
+      },
+      { root: galeria, threshold: 0.6 },
+    );
+    fotos.forEach((f) => obs.observe(f));
+    puntos.forEach((punto, i) => {
+      punto.addEventListener('click', () => {
+        fotos[i]?.scrollIntoView({ behavior: 'smooth', inline: 'start', block: 'nearest' });
+      });
+    });
+  }
 </script>
 
 <style>
   .migas { display: flex; flex-wrap: wrap; gap: 0.4rem; font-size: 0.85rem; color: var(--cafe-medio); padding-block: 1.5rem; }
   .migas a { text-decoration: none; }
   .migas a:hover { text-decoration: underline; }
+  @media (max-width: 600px) {
+    .migas {
+      flex-wrap: nowrap; align-items: center; overflow: hidden;
+      padding-block: 0.85rem; font-size: 0.8rem;
+    }
+    .migas a, .migas span[aria-hidden='true'] { flex-shrink: 0; }
+    .migas span[aria-current='page'] { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  }
 
   .ficha { display: grid; gap: clamp(1.5rem, 4vw, 4rem); grid-template-columns: 1fr; }
   @media (min-width: 900px) { .ficha { grid-template-columns: 1.15fr 1fr; align-items: start; } }
 
   /* Galería: carrusel deslizable en celular, fotos apiladas en computador */
+  .galeria-marco { position: relative; }
   .galeria {
     list-style: none; padding: 0; margin: 0;
-    display: flex; gap: 0.75rem; overflow-x: auto; scroll-snap-type: x mandatory;
+    display: flex; gap: 0.65rem; overflow-x: auto; scroll-snap-type: x mandatory;
     scrollbar-width: none; border-radius: var(--radio);
   }
   .galeria::-webkit-scrollbar { display: none; }
   .galeria li { flex: 0 0 100%; scroll-snap-align: start; }
+  /* Cuando hay varias fotos en celular, asoma el borde de la siguiente para invitar a deslizar */
+  .galeria[data-multiple='true'] li { flex: 0 0 92%; }
   .galeria img, .sin-foto { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; border-radius: var(--radio); background: var(--arena); }
   .sin-foto { display: grid; place-items: center; font-family: var(--titulo); letter-spacing: 0.2em; text-transform: uppercase; color: var(--cafe-medio); }
-  .pista { font-size: 0.85rem; color: var(--cafe-medio); text-align: center; margin-top: 0.6rem; }
+  .galeria-contador {
+    position: absolute; right: 0.75rem; bottom: 0.75rem;
+    padding: 0.22rem 0.6rem; border-radius: 999px;
+    background: rgb(46 33 23 / 0.72); color: var(--blanco);
+    font-size: 0.75rem; font-weight: 600; letter-spacing: 0.04em;
+    pointer-events: none;
+  }
+  .galeria-puntos {
+    display: flex; justify-content: center; align-items: center; gap: 0.4rem;
+    margin-top: 0.75rem;
+  }
+  .galeria-punto {
+    width: 8px; height: 8px; padding: 0; border: 0; border-radius: 999px; cursor: pointer;
+    background: rgb(46 33 23 / 0.25); transition: width 0.2s, background-color 0.2s;
+  }
+  .galeria-punto[aria-current='true'] { width: 22px; background: var(--terracota); }
   @media (min-width: 900px) {
-    .galeria { display: grid; grid-template-columns: 1fr 1fr; overflow: visible; }
+    .galeria { display: grid; grid-template-columns: 1fr 1fr; overflow: visible; gap: 0.75rem; }
+    .galeria[data-multiple='true'] li { flex: initial; }
     .galeria li:first-child { grid-column: 1 / -1; }
-    .pista { display: none; }
+    .galeria-contador, .galeria-puntos { display: none; }
   }
 
   .detalle { position: relative; }
   @media (min-width: 900px) { .detalle { position: sticky; top: calc(var(--alto-encabezado) + 1.5rem); } }
   .detalle h1 { font-size: clamp(2.2rem, 5vw, 3.4rem); margin-bottom: 0.3rem; }
   .precio { font-size: 1.5rem; font-weight: 500; color: var(--cafe-medio); margin-bottom: 1.75rem; }
+  @media (max-width: 600px) {
+    .detalle h1 { font-size: clamp(1.85rem, 7.5vw, 2.3rem); }
+    .precio { font-size: 1.25rem; margin-bottom: 1.25rem; }
+  }
 
   .agregar { display: grid; gap: 1rem; }
   .campos { display: grid; grid-template-columns: 1fr 7rem; gap: 0.75rem; }
@@ -216,21 +329,44 @@ const comunidad = NOMBRE_COMUNIDAD[mochila.comunidad];
   .datos dd { margin: 0.25rem 0 0; padding-bottom: 1rem; border-bottom: 1px solid rgb(46 33 23 / 0.15); }
 
   .otras { padding-top: clamp(4rem, 9vw, 6rem); }
+  @media (max-width: 600px) {
+    .otras { padding-top: 2.75rem; }
+    .otras h2 { margin-bottom: 1.25rem; }
+  }
+
+  /* Aviso visible encima de la barra móvil al agregar desde abajo */
+  .aviso-flotante {
+    position: fixed;
+    left: var(--margen); right: var(--margen);
+    bottom: calc(5rem + env(safe-area-inset-bottom));
+    z-index: 65;
+    padding: 0.75rem 1rem; border-radius: 12px;
+    background: var(--oliva); color: var(--blanco);
+    font-size: 0.92rem; font-weight: 500; text-align: center;
+    box-shadow: var(--sombra);
+  }
+  .aviso-flotante[hidden] { display: none; }
+  .aviso-flotante :global(a) { color: var(--blanco); font-weight: 700; text-decoration: underline; }
 
   /* Barra fija en celular para agregar sin tener que subir */
   .barra-movil {
     position: fixed; inset-inline: 0; bottom: 0; z-index: 55;
-    display: flex; align-items: center; justify-content: space-between; gap: 1rem;
-    padding: 0.75rem var(--margen); background: rgb(255 250 242 / 0.96); backdrop-filter: blur(8px);
+    display: flex; align-items: center; justify-content: space-between; gap: 0.85rem;
+    padding: 0.7rem var(--margen) calc(0.7rem + env(safe-area-inset-bottom));
+    background: rgb(255 250 242 / 0.96); backdrop-filter: blur(8px);
+    border-top: 1px solid rgb(46 33 23 / 0.08);
     box-shadow: 0 -8px 24px -12px rgb(46 33 23 / 0.3);
   }
+  .barra-info { min-width: 0; flex: 1; }
   .barra-movil p { margin: 0; line-height: 1.25; }
-  .barra-nombre { font-family: var(--titulo); font-size: 1.05rem; }
-  .barra-precio { font-size: 0.9rem; color: var(--cafe-medio); }
-  @media (min-width: 900px) { .barra-movil { display: none; } }
+  .barra-nombre { font-family: var(--titulo); font-size: 1.02rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .barra-precio { font-size: 0.86rem; color: var(--cafe-medio); }
+  .barra-boton { flex-shrink: 0; padding: 0.7rem 1.25rem; min-height: 44px; font-size: 0.94rem; }
+  .barra-boton[data-agregada='true'] { background: var(--oliva); }
+  @media (min-width: 900px) { .barra-movil, .aviso-flotante { display: none !important; } }
   @media (max-width: 899px) {
     /* En celular la barra fija ya tiene la acción principal: el botón flotante estorbaría */
     :global(.whatsapp-flotante) { display: none !important; }
-    :global(.pie) { padding-bottom: 4.5rem; }
+    :global(.pie) { padding-bottom: calc(4.75rem + env(safe-area-inset-bottom)); }
   }
 </style>
