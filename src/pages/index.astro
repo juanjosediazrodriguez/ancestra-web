@@ -152,11 +152,15 @@ const pasos = [
   .franja { background: var(--cafe); color: var(--arena); }
   .franja ul {
     display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 0.45rem 1.25rem;
-    list-style: none; margin-block: 0; padding-block: 0.95rem;
+    list-style: none; margin-block: 0; padding: 0.95rem 0;
     font-size: 0.8rem; letter-spacing: 0.2em; text-transform: uppercase;
+    text-align: center;
   }
   @media (max-width: 600px) {
-    .franja ul { gap: 0.3rem 0.65rem; padding-block: 0.8rem; font-size: 0.68rem; letter-spacing: 0.12em; }
+    .franja ul { gap: 0.35rem 0.65rem; padding: 0.8rem 0; font-size: 0.68rem; letter-spacing: 0.12em; }
+    /* Oculta el segundo separador ✦ para que no quede colgando al final de la primera línea */
+    .franja li:nth-child(4) { display: none; }
+    .franja li:last-child { flex-basis: 100%; }
   }
 
   /* ---------- secciones ---------- */
