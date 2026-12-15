@@ -11,11 +11,15 @@ const disponibles = mochilas.filter((m) => m.disponible);
 const recientes = disponibles.slice(0, 4);
 const whatsappListo = numeroValido(numeroWhatsApp);
 
-const COMUNIDAD_INFO: Record<Comunidad, { region: string; texto: string }> = {
-  wayuu: { region: 'La Guajira', texto: 'Colores vivos y borlas, tejidas en crochet con la paciencia de semanas.' },
-  arhuaca: { region: 'Sierra Nevada de Santa Marta', texto: 'Lana en tonos tierra y figuras que cuentan la relación con la montaña.' },
-  kankuama: { region: 'Sierra Nevada de Santa Marta', texto: 'Fique natural, tejido a mano con la tradición de Atánquez.' },
+const COMUNIDAD_INFO: Record<Comunidad, { numero: string; region: string; texto: string }> = {
+  wayuu: { numero: '01', region: 'La Guajira', texto: 'Colores vivos y borlas, tejidas en crochet con la paciencia de semanas.' },
+  arhuaca: { numero: '02', region: 'Sierra Nevada de Santa Marta', texto: 'Lana en tonos tierra y figuras que cuentan la relación con la montaña.' },
+  kankuama: { numero: '03', region: 'Sierra Nevada de Santa Marta', texto: 'Fique natural, tejido a mano con la tradición de Atánquez.' },
 };
+
+const conteoComunidad = Object.fromEntries(
+  COMUNIDADES.map((c) => [c, disponibles.filter((m) => m.comunidad === c).length]),
+) as Record<Comunidad, number>;
 
 const pasos = [
   { n: '01', titulo: 'Elige', texto: 'Arma tu carrito con las mochilas que te gusten. Las piezas únicas son exactamente las de la foto.' },
@@ -80,25 +84,54 @@ const pasos = [
       <h2 id="titulo-comunidades">Tres comunidades, tres formas de tejer</h2>
       <p class="comunidades-pista" aria-hidden="true">Desliza para conocerlas →</p>
       <ul class="comunidades-lista">
-        {COMUNIDADES.map((c) => (
-          <li>
-            <a href={`/catalogo?comunidad=${c}`} class="comunidad">
-              {/* Marco decorativo con el sol del logo (sin foto: las tres comunidades se ven iguales) */}
-              <div class="arco" aria-hidden="true">
-                <svg class="arco-sol" viewBox="-40 -40 80 80">
-                  <g stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
-                    <path d="M0 -36v9M0 27v9M-36 0h9M27 0h9M-25 -25l6 6M19 19l6 6M-25 25l6 -6M19 -19l6 -6" />
-                  </g>
-                  <circle r="14" fill="currentColor" />
+        {COMUNIDADES.map((c) => {
+          const info = COMUNIDAD_INFO[c];
+          const cantidad = conteoComunidad[c];
+          return (
+            <li>
+              <a href={`/catalogo?comunidad=${c}`} class="comunidad">
+                <div class="comunidad-top">
+                  <span class="comunidad-num" aria-hidden="true">{info.numero}</span>
+                  <span class="comunidad-estado">
+                    {cantidad > 0 ? `${cantidad} ${cantidad === 1 ? 'disponible' : 'disponibles'}` : 'Por encargo'}
+                  </span>
+                </div>
+
+                {/* Detalle tejido distinto para cada comunidad */}
+                <svg class="comunidad-trama" viewBox="0 0 240 20" fill="none" aria-hidden="true">
+                  {c === 'wayuu' && (
+                    <g stroke="currentColor" stroke-width="1.6" stroke-linejoin="round">
+                      <path d="M0 10 L10 3 L20 10 L10 17 Z M30 10 L40 3 L50 10 L40 17 Z M60 10 L70 3 L80 10 L70 17 Z M90 10 L100 3 L110 10 L100 17 Z M120 10 L130 3 L140 10 L130 17 Z M150 10 L160 3 L170 10 L160 17 Z M180 10 L190 3 L200 10 L190 17 Z M210 10 L220 3 L230 10 L220 17 Z" />
+                      <circle cx="10" cy="10" r="1.8" fill="currentColor" stroke="none" />
+                      <circle cx="70" cy="10" r="1.8" fill="currentColor" stroke="none" />
+                      <circle cx="130" cy="10" r="1.8" fill="currentColor" stroke="none" />
+                      <circle cx="190" cy="10" r="1.8" fill="currentColor" stroke="none" />
+                    </g>
+                  )}
+                  {c === 'arhuaca' && (
+                    <g stroke="currentColor" stroke-width="1.6" stroke-linejoin="round">
+                      <path d="M0 16 L15 4 L30 16 L45 4 L60 16 L75 4 L90 16 L105 4 L120 16 L135 4 L150 16 L165 4 L180 16 L195 4 L210 16 L225 4 L240 16" />
+                      <path d="M0 19 H240" opacity=".45" />
+                    </g>
+                  )}
+                  {c === 'kankuama' && (
+                    <g stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M0 6 H240 M0 14 H240" opacity=".45" />
+                      <path d="M8 2 L16 10 L8 18 M28 2 L36 10 L28 18 M48 2 L56 10 L48 18 M68 2 L76 10 L68 18 M88 2 L96 10 L88 18 M108 2 L116 10 L108 18 M128 2 L136 10 L128 18 M148 2 L156 10 L148 18 M168 2 L176 10 L168 18 M188 2 L196 10 L188 18 M208 2 L216 10 L208 18 M228 2 L236 10 L228 18" />
+                    </g>
+                  )}
                 </svg>
-              </div>
-              <span class="comunidad-region">{COMUNIDAD_INFO[c].region}</span>
-              <h3>{NOMBRE_COMUNIDAD[c]}</h3>
-              <p>{COMUNIDAD_INFO[c].texto}</p>
-              <span class="comunidad-enlace">Ver mochilas {NOMBRE_COMUNIDAD[c].toLowerCase()}s <span aria-hidden="true">→</span></span>
-            </a>
-          </li>
-        ))}
+
+                <span class="comunidad-region">{info.region}</span>
+                <h3>{NOMBRE_COMUNIDAD[c]}</h3>
+                <p>{info.texto}</p>
+                <span class="comunidad-enlace">
+                  Ver mochilas {NOMBRE_COMUNIDAD[c].toLowerCase()}s <span class="flecha" aria-hidden="true">→</span>
+                </span>
+              </a>
+            </li>
+          );
+        })}
       </ul>
     </div>
     <Patron color="var(--crema)" fondo="var(--terracota)" invertido />
@@ -189,31 +222,54 @@ const pasos = [
   /* ---------- comunidades ---------- */
   .comunidades { background: var(--terracota); color: var(--blanco); }
   .comunidades .sobretitulo { color: var(--arena); }
-  .comunidades-interior { text-align: center; padding-block: clamp(3.5rem, 8vw, 6rem); }
+  .comunidades-interior { text-align: center; padding-block: clamp(3.5rem, 8vw, 5.5rem); }
   .comunidades-pista { display: none; }
   .comunidades-lista {
-    display: grid; gap: clamp(2.5rem, 5vw, 3.5rem) clamp(1.5rem, 4vw, 3rem); list-style: none; padding: 0; margin: 3rem 0 0;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+    display: grid; gap: clamp(1rem, 2.5vw, 1.75rem); list-style: none; padding: 0; margin: clamp(2rem, 4vw, 3rem) 0 0;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr));
   }
-  /* Sin tarjetas en escritorio: cada comunidad es una columna libre sobre el terracota */
-  .comunidad { display: flex; flex-direction: column; align-items: center; height: 100%; text-align: center; text-decoration: none; }
-  /* Marco en arco, como una puerta colonial, con el sol del logo */
-  .arco {
-    position: relative; width: min(100%, 220px); aspect-ratio: 4 / 5; margin-bottom: 1.5rem;
-    border-radius: 999px 999px 18px 18px; overflow: hidden;
-    background: var(--arena); color: var(--terracota);
-    box-shadow: 0 0 0 6px rgb(255 250 242 / 0.12), 0 24px 40px -24px rgb(46 33 23 / 0.6);
-    transition: transform 0.4s, box-shadow 0.4s;
+  /* Tarjeta editorial tipográfica: sin placeholders de foto, cada comunidad con su trama tejida */
+  .comunidad {
+    display: flex; flex-direction: column; align-items: flex-start; height: 100%;
+    text-align: left; text-decoration: none;
+    padding: 2rem 1.75rem 1.75rem;
+    border-radius: 20px;
+    background: rgb(255 250 242 / 0.09);
+    border: 1px solid rgb(255 250 242 / 0.22);
+    transition: background-color 0.25s, border-color 0.25s, transform 0.25s;
   }
-  .arco-sol { position: absolute; inset: 30% 25%; width: 50%; height: 40%; opacity: 0.85; }
-  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-    .comunidad:hover .arco { transform: translateY(-6px); box-shadow: 0 0 0 6px rgb(255 250 242 / 0.22), 0 30px 48px -24px rgb(46 33 23 / 0.7); }
+  @media (hover: hover) {
+    .comunidad:hover {
+      background: rgb(255 250 242 / 0.15);
+      border-color: rgb(255 250 242 / 0.45);
+      transform: translateY(-4px);
+    }
+    .comunidad:hover .flecha { transform: translateX(4px); }
   }
-  .comunidad-region { font-size: 0.72rem; letter-spacing: 0.22em; text-transform: uppercase; color: var(--arena); }
-  .comunidad h3 { font-size: clamp(2rem, 4vw, 2.6rem); margin: 0.35rem 0 0.6rem; }
-  .comunidad p { max-width: 30ch; opacity: 0.92; flex: 1; }
-  .comunidad-enlace { font-weight: 600; border-bottom: 1.5px solid rgb(255 250 242 / 0.5); padding-bottom: 0.15rem; transition: border-color 0.2s; }
-  .comunidad:hover .comunidad-enlace { border-color: var(--blanco); }
+  .comunidad-top {
+    width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 0.75rem;
+    margin-bottom: 1.15rem;
+  }
+  .comunidad-num {
+    font-family: var(--titulo); font-size: 2.1rem; line-height: 1; color: var(--arena); opacity: 0.9;
+  }
+  .comunidad-estado {
+    font-size: 0.72rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase;
+    padding: 0.28rem 0.7rem; border-radius: 999px;
+    background: rgb(46 33 23 / 0.28); color: var(--blanco);
+  }
+  .comunidad-trama {
+    width: 100%; height: 18px; color: var(--arena); opacity: 0.7; margin-bottom: 1.35rem;
+  }
+  .comunidad-region { font-size: 0.7rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--arena); }
+  .comunidad h3 { font-size: clamp(1.9rem, 3.6vw, 2.4rem); margin: 0.35rem 0 0.65rem; }
+  .comunidad p { opacity: 0.92; flex: 1; margin-bottom: 1.5rem; font-size: 0.98rem; }
+  .comunidad-enlace {
+    width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 0.5rem;
+    padding-top: 1rem; border-top: 1px solid rgb(255 250 242 / 0.2);
+    font-weight: 600; font-size: 0.95rem;
+  }
+  .comunidad-enlace .flecha { display: inline-block; transition: transform 0.2s; }
   @media (max-width: 640px) {
     .comunidades-interior { padding-block: 2.5rem; }
     .comunidades-pista {
@@ -226,15 +282,12 @@ const pasos = [
       padding: 0.25rem var(--margen) 0.5rem; scroll-padding-inline: var(--margen);
     }
     .comunidades-lista::-webkit-scrollbar { display: none; }
-    .comunidades-lista > li { flex: 0 0 78%; scroll-snap-align: start; }
-    .comunidad {
-      background: rgb(255 250 242 / 0.09); border: 1px solid rgb(255 250 242 / 0.16);
-      border-radius: 20px; padding: 1.5rem 1.25rem;
-    }
-    .arco { width: 120px; margin-bottom: 1rem; box-shadow: 0 0 0 5px rgb(255 250 242 / 0.12), 0 14px 24px -16px rgb(46 33 23 / 0.55); }
+    .comunidades-lista > li { flex: 0 0 82%; scroll-snap-align: start; }
+    .comunidad { padding: 1.5rem 1.35rem 1.35rem; }
+    .comunidad-num { font-size: 1.75rem; }
     .comunidad h3 { font-size: 1.75rem; margin: 0.25rem 0 0.45rem; }
-    .comunidad p { font-size: 0.92rem; margin-bottom: 0.9rem; }
-    .comunidad-enlace { font-size: 0.92rem; }
+    .comunidad p { font-size: 0.92rem; margin-bottom: 1.15rem; }
+    .comunidad-enlace { font-size: 0.9rem; padding-top: 0.85rem; }
   }
 
   /* ---------- cómo comprar ---------- */
