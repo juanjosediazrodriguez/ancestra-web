@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { ItemCarrito } from '../src/lib/carrito';
-import { linkConsulta, linkContacto, linkPedido, mensajePedido, numeroValido } from '../src/lib/whatsapp';
+import { linkConsulta, linkContacto, linkPedido, linkPersonalizada, mensajePedido, numeroValido } from '../src/lib/whatsapp';
 
 const NUMERO = '573001234567';
 const items: ItemCarrito[] = [
@@ -75,5 +75,11 @@ describe('numeroValido y linkConsulta', () => {
     const url = new URL(linkContacto(NUMERO));
     expect(url.pathname).toBe(`/${NUMERO}`);
     expect(url.searchParams.get('text')).toMatch(/^Hola Ancestra/);
+  });
+
+  it('el link de mochila personalizada menciona que quiere mandar a hacer su mochila', () => {
+    const url = new URL(linkPersonalizada(NUMERO));
+    expect(url.pathname).toBe(`/${NUMERO}`);
+    expect(url.searchParams.get('text')).toContain('quiero mandar a hacer mi mochila');
   });
 });

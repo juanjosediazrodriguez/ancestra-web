@@ -72,3 +72,9 @@ export function linkConsulta(numero: string, nombre: string, referencia: string)
   const texto = `Hola Ancestra, vi la mochila ${nombre} (ref. ${referencia}) y quisiera saber si tienen una similar.`;
   return `https://wa.me/${numero}?text=${encodeURIComponent(texto)}`;
 }
+
+/** Link para encargar una mochila personalizada. */
+export function linkPersonalizada(numero: string): string {
+  const texto = 'Hola Ancestra, quiero mandar a hacer mi mochila. ¿Me cuentan cómo funciona y qué opciones tienen?';
+  return `https://wa.me/${numero}?text=${encodeURIComponent(texto)}`;
+}
