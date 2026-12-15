@@ -59,9 +59,9 @@ function aFoto(f: FotoCruda, nombre: string): Foto {
   return {
     url: base.width(1200).url(),
     miniatura: base.width(600).url(),
-    // JPG fijo (no auto): el lector de vistas previas de WhatsApp no siempre acepta WebP/AVIF.
+    // JPG fijo y liviano (< 300 KB): WhatsApp rechaza WebP/AVIF y descarta fotos pesadas (> 300 KB).
     // fit('crop') respeta el punto de interés (hotspot) que marquen en el Studio.
-    social: imagen().width(1200).height(630).fit('crop').format('jpg').quality(80).url(),
+    social: imagen().width(800).height(420).fit('crop').format('jpg').quality(70).url(),
     alt: f.alt || nombre,
     ancho: f.ancho,
     alto: f.alto,
