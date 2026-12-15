@@ -42,13 +42,15 @@ export const mochila = defineType({
     }),
     defineField({
       name: 'comunidad',
-      title: 'Comunidad',
+      title: 'Categoría',
       type: 'string',
+      description: 'Wayuu, Arhuaca y Kankuama siempre son piezas únicas. En Mostacilla puedes indicar si es única o hay varias unidades.',
       options: {
         list: [
           { title: 'Wayuu', value: 'wayuu' },
           { title: 'Arhuaca', value: 'arhuaca' },
           { title: 'Kankuama', value: 'kankuama' },
+          { title: 'Mostacilla', value: 'mostacilla' },
         ],
         layout: 'radio',
       },
@@ -56,17 +58,24 @@ export const mochila = defineType({
     }),
     defineField({
       name: 'tipo',
-      title: 'Tipo',
+      title: 'Inventario',
       type: 'string',
+      description: 'Si es pieza única, la clienta solo puede agregar 1. Si hay varias unidades, puede elegir cantidad.',
       options: {
         list: [
           { title: 'Pieza única (solo hay una)', value: 'unica' },
-          { title: 'Mostacilla (modelo que se repite)', value: 'mostacilla' },
+          { title: 'Varias unidades (se pueden pedir varias)', value: 'mostacilla' },
         ],
         layout: 'radio',
       },
       initialValue: 'unica',
-      validation: (r) => r.required(),
+      hidden: ({ document }) => document?.comunidad !== 'mostacilla',
+      validation: (r) =>
+        r.custom((valor, ctx) =>
+          ctx.document?.comunidad === 'mostacilla' && !valor
+            ? 'Indica si esta mochila de mostacilla es pieza única o tiene varias unidades.'
+            : true,
+        ),
     }),
     defineField({
       name: 'colores',
@@ -74,14 +83,8 @@ export const mochila = defineType({
       type: 'array',
       of: [defineArrayMember({ type: 'string' })],
       options: { layout: 'tags' },
-      description: 'Escribe cada color y presiona Enter.',
-      hidden: ({ document }) => document?.tipo !== 'mostacilla',
-      validation: (r) =>
-        r.custom((colores, ctx) =>
-          ctx.document?.tipo === 'mostacilla' && (!colores || colores.length === 0)
-            ? 'Una mochila de mostacilla necesita al menos un color.'
-            : true,
-        ),
+      description: 'Opcional. Si este modelo viene en varios colores, escribe cada color y presiona Enter.',
+      hidden: ({ document }) => document?.comunidad !== 'mostacilla' || document?.tipo !== 'mostacilla',
     }),
     defineField({
       name: 'precio',

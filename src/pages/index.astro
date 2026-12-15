@@ -3,7 +3,7 @@ import Base from '../layouts/Base.astro';
 import Patron from '../components/Patron.astro';
 import TarjetaMochila from '../components/TarjetaMochila.astro';
 import { numeroWhatsApp, obtenerMochilas } from '../lib/catalogo';
-import { COMUNIDADES, NOMBRE_COMUNIDAD, type Comunidad } from '../lib/tipos';
+import { CATEGORIAS, NOMBRE_CATEGORIA, type Categoria } from '../lib/tipos';
 import { linkPersonalizada, numeroValido } from '../lib/whatsapp';
 
 const mochilas = await obtenerMochilas();
@@ -11,15 +11,36 @@ const disponibles = mochilas.filter((m) => m.disponible);
 const recientes = disponibles.slice(0, 4);
 const whatsappListo = numeroValido(numeroWhatsApp);
 
-const COMUNIDAD_INFO: Record<Comunidad, { numero: string; region: string; texto: string }> = {
-  wayuu: { numero: '01', region: 'La Guajira', texto: 'Colores vivos y borlas, tejidas en crochet con la paciencia de semanas.' },
-  arhuaca: { numero: '02', region: 'Sierra Nevada de Santa Marta', texto: 'Lana en tonos tierra y figuras que cuentan la relación con la montaña.' },
-  kankuama: { numero: '03', region: 'Sierra Nevada de Santa Marta', texto: 'Fique natural, tejido a mano con la tradición de Atánquez.' },
+const CATEGORIA_INFO: Record<Categoria, { numero: string; origen: string; texto: string; enlace: string }> = {
+  wayuu: {
+    numero: '01',
+    origen: 'La Guajira',
+    texto: 'Colores vivos y borlas, tejidas en crochet con la paciencia de semanas.',
+    enlace: 'Ver mochilas wayuus',
+  },
+  arhuaca: {
+    numero: '02',
+    origen: 'Sierra Nevada de Santa Marta',
+    texto: 'Lana en tonos tierra y figuras que cuentan la relación con la montaña.',
+    enlace: 'Ver mochilas arhuacas',
+  },
+  kankuama: {
+    numero: '03',
+    origen: 'Sierra Nevada de Santa Marta',
+    texto: 'Fique natural, tejido a mano con la tradición de Atánquez.',
+    enlace: 'Ver mochilas kankuamas',
+  },
+  mostacilla: {
+    numero: '04',
+    origen: 'Tejido cuenta a cuenta',
+    texto: 'Tejidas con detalle y brillo en mostacilla. Piezas únicas y modelos en varias unidades.',
+    enlace: 'Ver mochilas de mostacilla',
+  },
 };
 
-const conteoComunidad = Object.fromEntries(
-  COMUNIDADES.map((c) => [c, disponibles.filter((m) => m.comunidad === c).length]),
-) as Record<Comunidad, number>;
+const conteoCategoria = Object.fromEntries(
+  CATEGORIAS.map((c) => [c, disponibles.filter((m) => m.comunidad === c).length]),
+) as Record<Categoria, number>;
 
 const pasos = [
   { n: '01', titulo: 'Elige', texto: 'Arma tu carrito con las mochilas que te gusten. Las piezas únicas son exactamente las de la foto.' },
@@ -80,13 +101,13 @@ const pasos = [
   <section class="comunidades" aria-labelledby="titulo-comunidades">
     <Patron color="var(--crema)" fondo="var(--terracota)" />
     <div class="contenedor comunidades-interior" data-revelar>
-      <span class="sobretitulo">De dónde vienen</span>
-      <h2 id="titulo-comunidades">Tres comunidades, tres formas de tejer</h2>
-      <p class="comunidades-pista" aria-hidden="true">Desliza para conocerlas →</p>
+      <span class="sobretitulo">Nuestras mochilas</span>
+      <h2 id="titulo-comunidades">Cuatro estilos tejidos a mano</h2>
+      <p class="comunidades-pista" aria-hidden="true">Desliza para conocerlos →</p>
       <ul class="comunidades-lista">
-        {COMUNIDADES.map((c) => {
-          const info = COMUNIDAD_INFO[c];
-          const cantidad = conteoComunidad[c];
+        {CATEGORIAS.map((c) => {
+          const info = CATEGORIA_INFO[c];
+          const cantidad = conteoCategoria[c];
           return (
             <li>
               <a href={`/catalogo?comunidad=${c}`} class="comunidad">
@@ -97,7 +118,7 @@ const pasos = [
                   </span>
                 </div>
 
-                {/* Detalle tejido distinto para cada comunidad */}
+                {/* Detalle tejido distinto para cada categoría */}
                 <svg class="comunidad-trama" viewBox="0 0 240 20" fill="none" aria-hidden="true">
                   {c === 'wayuu' && (
                     <g stroke="currentColor" stroke-width="1.6" stroke-linejoin="round">
@@ -120,13 +141,31 @@ const pasos = [
                       <path d="M8 2 L16 10 L8 18 M28 2 L36 10 L28 18 M48 2 L56 10 L48 18 M68 2 L76 10 L68 18 M88 2 L96 10 L88 18 M108 2 L116 10 L108 18 M128 2 L136 10 L128 18 M148 2 L156 10 L148 18 M168 2 L176 10 L168 18 M188 2 L196 10 L188 18 M208 2 L216 10 L208 18 M228 2 L236 10 L228 18" />
                     </g>
                   )}
+                  {c === 'mostacilla' && (
+                    <g stroke="currentColor" stroke-width="1.5">
+                      <path d="M0 10 H240" opacity=".35" />
+                      <circle cx="12" cy="10" r="4.2" fill="currentColor" />
+                      <circle cx="30" cy="10" r="4.2" fill="none" />
+                      <circle cx="48" cy="10" r="4.2" fill="currentColor" />
+                      <circle cx="66" cy="10" r="4.2" fill="none" />
+                      <circle cx="84" cy="10" r="4.2" fill="currentColor" />
+                      <circle cx="102" cy="10" r="4.2" fill="none" />
+                      <circle cx="120" cy="10" r="4.2" fill="currentColor" />
+                      <circle cx="138" cy="10" r="4.2" fill="none" />
+                      <circle cx="156" cy="10" r="4.2" fill="currentColor" />
+                      <circle cx="174" cy="10" r="4.2" fill="none" />
+                      <circle cx="192" cy="10" r="4.2" fill="currentColor" />
+                      <circle cx="210" cy="10" r="4.2" fill="none" />
+                      <circle cx="228" cy="10" r="4.2" fill="currentColor" />
+                    </g>
+                  )}
                 </svg>
 
-                <span class="comunidad-region">{info.region}</span>
-                <h3>{NOMBRE_COMUNIDAD[c]}</h3>
+                <span class="comunidad-region">{info.origen}</span>
+                <h3>{NOMBRE_CATEGORIA[c]}</h3>
                 <p>{info.texto}</p>
                 <span class="comunidad-enlace">
-                  Ver mochilas {NOMBRE_COMUNIDAD[c].toLowerCase()}s <span class="flecha" aria-hidden="true">→</span>
+                  {info.enlace} <span class="flecha" aria-hidden="true">→</span>
                 </span>
               </a>
             </li>
@@ -225,14 +264,17 @@ const pasos = [
   .comunidades-interior { text-align: center; padding-block: clamp(3.5rem, 8vw, 5.5rem); }
   .comunidades-pista { display: none; }
   .comunidades-lista {
-    display: grid; gap: clamp(1rem, 2.5vw, 1.75rem); list-style: none; padding: 0; margin: clamp(2rem, 4vw, 3rem) 0 0;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr));
+    display: grid; gap: clamp(1rem, 2vw, 1.35rem); list-style: none; padding: 0; margin: clamp(2rem, 4vw, 3rem) 0 0;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  /* Tarjeta editorial tipográfica: sin placeholders de foto, cada comunidad con su trama tejida */
+  @media (min-width: 1024px) {
+    .comunidades-lista { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  }
+  /* Tarjeta editorial tipográfica: sin placeholders de foto, cada categoría con su trama tejida */
   .comunidad {
     display: flex; flex-direction: column; align-items: flex-start; height: 100%;
     text-align: left; text-decoration: none;
-    padding: 2rem 1.75rem 1.75rem;
+    padding: 1.65rem 1.45rem 1.45rem;
     border-radius: 20px;
     background: rgb(255 250 242 / 0.09);
     border: 1px solid rgb(255 250 242 / 0.22);

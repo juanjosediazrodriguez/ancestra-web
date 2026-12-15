@@ -1,11 +1,11 @@
 ---
 import type { Mochila } from '../lib/tipos';
-import { NOMBRE_COMUNIDAD } from '../lib/tipos';
+import { NOMBRE_CATEGORIA } from '../lib/tipos';
 import { formatearPrecio } from '../lib/whatsapp';
 
 interface Props {
   mochila: Mochila;
-  /** Botón "Agregar" en piezas únicas disponibles. La mostacilla necesita elegir color en la ficha. */
+  /** Botón "Agregar" en piezas únicas disponibles. La mostacilla permite elegir cantidad/color en la ficha. */
   agregarRapido?: boolean;
 }
 const { mochila, agregarRapido = false } = Astro.props;
@@ -35,7 +35,7 @@ const conBoton = agregarRapido && mochila.disponible && mochila.tipo === 'unica'
     <div class="tarjeta-cuerpo">
       <h3>{mochila.nombre}</h3>
       <p class="tarjeta-datos">
-        <span>{NOMBRE_COMUNIDAD[mochila.comunidad]}{mochila.tipo === 'mostacilla' && ' · Mostacilla'}</span>
+        <span>{NOMBRE_CATEGORIA[mochila.comunidad]}</span>
         <span class="tarjeta-precio">{formatearPrecio(mochila.precio)}</span>
       </p>
     </div>

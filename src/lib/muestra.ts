@@ -57,7 +57,7 @@ export const MOCHILAS_MUESTRA: Mochila[] = [
     referencia: 'M001',
     slug: 'm001',
     nombre: 'Mochila de mostacilla Sol',
-    comunidad: 'wayuu',
+    comunidad: 'mostacilla',
     tipo: 'mostacilla',
     colores: ['Dorado', 'Rojo', 'Negro'],
     precio: null,

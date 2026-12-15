@@ -3,7 +3,7 @@ import type { GetStaticPaths } from 'astro';
 import Base from '../../layouts/Base.astro';
 import TarjetaMochila from '../../components/TarjetaMochila.astro';
 import { numeroWhatsApp, obtenerMochilas } from '../../lib/catalogo';
-import { NOMBRE_COMUNIDAD, type Mochila } from '../../lib/tipos';
+import { NOMBRE_CATEGORIA, type Mochila } from '../../lib/tipos';
 import { formatearPrecio, linkConsulta, numeroValido } from '../../lib/whatsapp';
 
 // Una página estática por mochila, generada al construir el sitio.
@@ -29,19 +29,21 @@ interface Props {
 const { mochila, otras } = Astro.props;
 const principal = mochila.fotos[0];
 const esUnica = mochila.tipo === 'unica';
+const esMostacilla = mochila.comunidad === 'mostacilla';
 const whatsappListo = numeroValido(numeroWhatsApp);
-const comunidad = NOMBRE_COMUNIDAD[mochila.comunidad];
+const categoria = NOMBRE_CATEGORIA[mochila.comunidad];
+const descripcionSeo = mochila.descripcion || (esMostacilla ? 'Mochila de mostacilla hecha a mano.' : `Mochila ${categoria} hecha a mano.`);
 ---
 
 <Base
   titulo={mochila.nombre}
-  descripcion={mochila.descripcion || `Mochila ${comunidad} hecha a mano.`}
+  descripcion={descripcionSeo}
   imagen={principal ? { url: principal.social, alt: principal.alt } : undefined}
 >
   <div class="contenedor">
     <nav class="migas" aria-label="Ruta">
       <a href="/catalogo">Catálogo</a> <span aria-hidden="true">/</span>
-      <a href={`/catalogo?comunidad=${mochila.comunidad}`}>{comunidad}</a> <span aria-hidden="true">/</span>
+      <a href={`/catalogo?comunidad=${mochila.comunidad}`}>{categoria}</a> <span aria-hidden="true">/</span>
       <span aria-current="page">{mochila.nombre}</span>
     </nav>
 
@@ -93,7 +95,7 @@ const comunidad = NOMBRE_COMUNIDAD[mochila.comunidad];
       </div>
 
       <div class="detalle">
-        <span class="sobretitulo">{comunidad} · {esUnica ? 'Pieza única' : 'Mostacilla'}</span>
+        <span class="sobretitulo">{esUnica ? `${categoria} · Pieza única` : 'Mostacilla'}</span>
         <h1>{mochila.nombre}</h1>
         <p class="precio">{formatearPrecio(mochila.precio)}</p>
 
@@ -146,7 +148,11 @@ const comunidad = NOMBRE_COMUNIDAD[mochila.comunidad];
         <dl class="datos">
           {mochila.descripcion && (<><dt>Descripción</dt><dd>{mochila.descripcion}</dd></>)}
           {mochila.medidas && (<><dt>Medidas</dt><dd>{mochila.medidas}</dd></>)}
-          <dt>Comunidad</dt><dd>{comunidad}</dd>
+          {esMostacilla ? (
+            <><dt>Categoría</dt><dd>Mostacilla</dd></>
+          ) : (
+            <><dt>Comunidad</dt><dd>{categoria}</dd></>
+          )}
           <dt>Referencia</dt><dd>{mochila.referencia}</dd>
           <dt>Envío</dt><dd>Por Servientrega a toda Colombia y a México. Se cotiza por WhatsApp según tu ciudad.</dd>
         </dl>

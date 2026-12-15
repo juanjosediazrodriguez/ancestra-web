@@ -1,4 +1,4 @@
-/** Comunidades de las que vienen las mochilas. */
+/** Comunidades indígenas de las piezas únicas (usadas en la portada). */
 export const COMUNIDADES = ['wayuu', 'arhuaca', 'kankuama'] as const;
 export type Comunidad = (typeof COMUNIDADES)[number];
 
@@ -8,9 +8,20 @@ export const NOMBRE_COMUNIDAD: Record<Comunidad, string> = {
   kankuama: 'Kankuama',
 };
 
+/** Todas las categorías del catálogo: 3 comunidades (piezas únicas) + Mostacilla (varias unidades). */
+export const CATEGORIAS = ['wayuu', 'arhuaca', 'kankuama', 'mostacilla'] as const;
+export type Categoria = (typeof CATEGORIAS)[number];
+
+export const NOMBRE_CATEGORIA: Record<Categoria, string> = {
+  wayuu: 'Wayuu',
+  arhuaca: 'Arhuaca',
+  kankuama: 'Kankuama',
+  mostacilla: 'Mostacilla',
+};
+
 /**
- * - `unica`: pieza única, existencia 1. Se vende una sola vez.
- * - `mostacilla`: modelo que se repite, con colores a elegir.
+ * - `unica`: pieza única (Wayuu, Arhuaca o Kankuama), existencia 1. Se vende una sola vez.
+ * - `mostacilla`: modelo que se repite, permite pedir varias unidades (y elegir color si aplica).
  */
 export type TipoMochila = 'unica' | 'mostacilla';
 
@@ -32,9 +43,11 @@ export interface Mochila {
   /** Segmento de la URL: /mochila/<slug> */
   slug: string;
   nombre: string;
-  comunidad: Comunidad;
+  /** Categoría del catálogo (`wayuu`, `arhuaca`, `kankuama` o `mostacilla`). */
+  comunidad: Categoria;
+  /** Derivado automáticamente de la categoría (`mostacilla` vs `unica`). */
   tipo: TipoMochila;
-  /** Solo para mostacilla. */
+  /** Solo para mostacilla (opcional). */
   colores: string[];
   /** En COP. `null` = precio a consultar. */
   precio: number | null;

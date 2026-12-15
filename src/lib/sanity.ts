@@ -1,6 +1,6 @@
 import { createClient } from '@sanity/client';
 import { createImageUrlBuilder, type SanityImageSource } from '@sanity/image-url';
-import { COMUNIDADES, type Comunidad, type Foto, type Mochila } from './tipos';
+import { CATEGORIAS, type Categoria, type Foto, type Mochila, type TipoMochila } from './tipos';
 
 const projectId = import.meta.env.PUBLIC_SANITY_PROJECT_ID;
 const dataset = import.meta.env.PUBLIC_SANITY_DATASET || 'production';
@@ -46,8 +46,10 @@ interface FotoCruda {
   alto: number;
 }
 
-interface MochilaCruda extends Omit<Mochila, 'fotos' | 'comunidad'> {
-  comunidad: string;
+interface MochilaCruda extends Omit<Mochila, 'fotos' | 'comunidad' | 'tipo'> {
+  comunidad?: string;
+  /** Campo legado: documentos creados antes de mover Mostacilla al campo `comunidad`. */
+  tipo?: string;
   fotos: FotoCruda[];
 }
 
@@ -73,18 +75,28 @@ export async function mochilasDeSanity(): Promise<Mochila[]> {
 
   return crudas.flatMap((m) => {
     // El esquema lo impone el Studio, no la base: se descarta lo que no cumpla en vez de romper el build.
-    if (!m.referencia || !m.nombre || !COMUNIDADES.includes(m.comunidad as Comunidad)) {
+    if (!m.referencia || !m.nombre) {
       console.warn(`[sanity] Mochila omitida por datos incompletos: ${m.slug}`);
       return [];
     }
-    if (m.tipo !== 'unica' && m.tipo !== 'mostacilla') {
-      console.warn(`[sanity] Mochila omitida por tipo inválido: ${m.slug}`);
+    // Compatibilidad hacia atrás: documentos viejos con `tipo: 'mostacilla'` bajo otra comunidad pasan a `mostacilla`.
+    const esCategoriaMostacilla = m.comunidad === 'mostacilla' || m.tipo === 'mostacilla';
+    const comunidad: Categoria | null = esCategoriaMostacilla
+      ? 'mostacilla'
+      : CATEGORIAS.includes(m.comunidad as Categoria)
+        ? (m.comunidad as Categoria)
+        : null;
+    if (!comunidad) {
+      console.warn(`[sanity] Mochila omitida por categoría inválida: ${m.slug}`);
       return [];
     }
+    // Solo las de categoría `mostacilla` pueden tener varias unidades; el resto siempre es pieza única.
+    const tipo: TipoMochila = comunidad === 'mostacilla' && m.tipo === 'mostacilla' ? 'mostacilla' : 'unica';
     return [{
       ...m,
-      comunidad: m.comunidad as Comunidad,
-      colores: m.tipo === 'mostacilla' ? m.colores : [],
+      comunidad,
+      tipo,
+      colores: tipo === 'mostacilla' ? m.colores : [],
       precio: typeof m.precio === 'number' ? m.precio : null,
       fotos: m.fotos.map((f) => aFoto(f, m.nombre)),
     }];

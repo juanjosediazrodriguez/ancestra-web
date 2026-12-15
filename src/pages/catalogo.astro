@@ -2,51 +2,35 @@
 import Base from '../layouts/Base.astro';
 import TarjetaMochila from '../components/TarjetaMochila.astro';
 import { obtenerMochilas } from '../lib/catalogo';
-import { COMUNIDADES, NOMBRE_COMUNIDAD } from '../lib/tipos';
+import { CATEGORIAS, NOMBRE_CATEGORIA } from '../lib/tipos';
 
 // "Ordenar" se quitó el 2026-10-20: sin precios definidos no aporta. La lógica sigue en src/lib/orden.ts (con pruebas).
 const mochilas = await obtenerMochilas();
 const disponibles = mochilas.filter((m) => m.disponible);
 const vendidas = mochilas.filter((m) => !m.disponible);
 
-const comunidades = [{ valor: '', texto: 'Todas' }, ...COMUNIDADES.map((c) => ({ valor: c, texto: NOMBRE_COMUNIDAD[c] }))];
-const tipos = [
-  { valor: '', texto: 'Todo' },
-  { valor: 'unica', texto: 'Piezas únicas' },
-  { valor: 'mostacilla', texto: 'Mostacilla' },
-];
+const categorias = [{ valor: '', texto: 'Todas' }, ...CATEGORIAS.map((c) => ({ valor: c, texto: NOMBRE_CATEGORIA[c] }))];
 ---
 
 <Base titulo="Catálogo" descripcion="Catálogo de mochilas wayuu, arhuacas, kankuamas y de mostacilla, hechas a mano.">
   <header class="contenedor cabecera">
     <h1>Catálogo</h1>
-    <p>Tejidas a mano por artesanos wayuu, arhuacos y kankuamos. En las piezas únicas, las fotos son de esa misma mochila.</p>
+    <p>Mochilas wayuu, arhuacas, kankuamas y de mostacilla hechas a mano. En las piezas únicas, las fotos son de esa misma mochila.</p>
   </header>
 
-  <!-- Todos los filtros en una barra fija. Sin JavaScript queda oculta y se ve el catálogo completo. -->
+  <!-- Filtros por categoría en una barra fija. Sin JavaScript queda oculta y se ve el catálogo completo. -->
   <div class="barra" data-barra hidden>
     <form class="contenedor filtros" aria-label="Filtrar el catálogo" data-filtros>
       <fieldset class="pestanas">
-        <legend class="visualmente-oculto">Comunidad</legend>
-        {comunidades.map((c, i) => (
+        <legend class="visualmente-oculto">Categoría</legend>
+        {categorias.map((c, i) => (
           <label class="pestana">
             <input type="radio" name="comunidad" value={c.valor} checked={i === 0} />
             <span>{c.texto}</span>
           </label>
         ))}
       </fieldset>
-      <div class="controles">
-        <fieldset class="segmentos">
-          <legend class="visualmente-oculto">Tipo</legend>
-          {tipos.map((t, i) => (
-            <label class="segmento">
-              <input type="radio" name="tipo" value={t.valor} checked={i === 0} />
-              <span>{t.texto}</span>
-            </label>
-          ))}
-        </fieldset>
-        <p class="resultado" aria-live="polite" data-resultado>{disponibles.length} {disponibles.length === 1 ? 'disponible' : 'disponibles'}</p>
-      </div>
+      <p class="resultado" aria-live="polite" data-resultado>{disponibles.length} {disponibles.length === 1 ? 'disponible' : 'disponibles'}</p>
     </form>
   </div>
 
@@ -97,12 +81,11 @@ const tipos = [
   function aplicar() {
     const datos = new FormData(form);
     const comunidad = String(datos.get('comunidad') ?? '');
-    const tipo = String(datos.get('tipo') ?? '');
     let disponibles = 0;
     let vendidas = 0;
     for (const lista of listas) {
       for (const li of lista.children as HTMLCollectionOf<HTMLLIElement>) {
-        const ok = (!comunidad || li.dataset.comunidad === comunidad) && (!tipo || li.dataset.tipo === tipo);
+        const ok = !comunidad || li.dataset.comunidad === comunidad;
         li.hidden = !ok;
         if (ok) lista.dataset.lista === 'disponibles' ? disponibles++ : vendidas++;
       }
@@ -111,21 +94,20 @@ const tipos = [
     if (sinResultados) sinResultados.hidden = disponibles > 0;
     if (seccionVendidas) seccionVendidas.hidden = vendidas === 0;
 
-    // URL compartible: /catalogo?comunidad=wayuu&tipo=unica
+    // URL compartible: /catalogo?comunidad=wayuu o /catalogo?comunidad=mostacilla
     const url = new URL(location.href);
-    for (const [k, v] of [['comunidad', comunidad], ['tipo', tipo]]) v ? url.searchParams.set(k, v) : url.searchParams.delete(k);
+    comunidad ? url.searchParams.set('comunidad', comunidad) : url.searchParams.delete('comunidad');
+    url.searchParams.delete('tipo');
     history.replaceState(null, '', url);
   }
 
   barra.hidden = false;
 
-  // Estado inicial desde la URL (los enlaces de la portada usan ?comunidad=)
+  // Estado inicial desde la URL (también acepta enlaces antiguos con ?tipo=mostacilla)
   const params = new URLSearchParams(location.search);
-  for (const nombre of ['comunidad', 'tipo']) {
-    const valor = params.get(nombre);
-    const radio = valor ? form.querySelector<HTMLInputElement>(`input[name="${nombre}"][value="${CSS.escape(valor)}"]`) : null;
-    if (radio) radio.checked = true;
-  }
+  const inicial = params.get('comunidad') || (params.get('tipo') === 'mostacilla' ? 'mostacilla' : null);
+  const radioInicial = inicial ? form.querySelector<HTMLInputElement>(`input[name="comunidad"][value="${CSS.escape(inicial)}"]`) : null;
+  if (radioInicial) radioInicial.checked = true;
   form.addEventListener('change', aplicar);
   document.querySelector('[data-limpiar]')?.addEventListener('click', () => { form.reset(); aplicar(); });
   aplicar();
@@ -193,29 +175,14 @@ const tipos = [
   .pestana input:checked + span { color: var(--cafe); border-bottom-color: var(--terracota); }
   .pestana input:focus-visible + span { outline: 3px solid var(--terracota); outline-offset: 2px; border-radius: 4px; }
 
-  .controles { display: flex; align-items: center; gap: 1.25rem; padding-block: 0.7rem; }
-  .segmentos { display: inline-flex; gap: 0.2rem; padding: 0.22rem; background: var(--arena); border-radius: 999px; }
-  .segmento { margin: 0; cursor: pointer; font-weight: 500; font-size: 0.88rem; }
-  .segmento input { position: absolute; opacity: 0; width: 1px; height: 1px; }
-  .segmento span { display: inline-block; padding: 0.38rem 0.9rem; border-radius: 999px; transition: background-color 0.2s; }
-  .segmento input:checked + span { background: var(--blanco); box-shadow: 0 1px 3px rgb(46 33 23 / 0.15); font-weight: 600; }
-  .segmento input:focus-visible + span { outline: 3px solid var(--terracota); outline-offset: 2px; }
-  .resultado { margin: 0; font-size: 0.88rem; color: var(--cafe-medio); white-space: nowrap; }
+  .resultado { margin: 0; padding-block: 0.7rem; font-size: 0.88rem; color: var(--cafe-medio); white-space: nowrap; }
   @media (max-width: 760px) {
     .cabecera { padding-block: 1.5rem 1rem; }
     .cabecera p { font-size: 0.94rem; }
     .filtros { flex-direction: column; align-items: stretch; gap: 0; }
-    .pestanas { gap: 1.15rem; border-bottom: 1px solid rgb(46 33 23 / 0.12); }
-    .pestana span { font-size: 1.02rem; padding-block: 0.65rem 0.55rem; }
-    .controles { justify-content: space-between; gap: 0.45rem 0.75rem; padding-block: 0.5rem; }
-    .segmento span { padding: 0.36rem 0.65rem; font-size: 0.82rem; }
-  }
-  @media (max-width: 520px) {
-    .controles { flex-wrap: wrap; }
-    .segmentos { display: flex; flex: 1 1 100%; }
-    .segmento { flex: 1; text-align: center; }
-    .segmento span { display: block; padding: 0.4rem 0.45rem; font-size: 0.8rem; white-space: nowrap; }
-    .resultado { font-size: 0.8rem; width: 100%; text-align: right; }
+    .pestanas { gap: 1.15rem; }
+    .pestana span { font-size: 1.02rem; padding-block: 0.7rem 0.6rem; }
+    .resultado { padding-block: 0.35rem 0.45rem; font-size: 0.8rem; border-top: 1px solid rgb(46 33 23 / 0.08); text-align: right; }
     .barra:global(.pegada) .resultado { display: none; }
   }
 
