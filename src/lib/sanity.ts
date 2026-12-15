@@ -18,7 +18,7 @@ const cliente = sanityConfigurado
 const imagenes = cliente ? createImageUrlBuilder(cliente) : null;
 
 const CONSULTA = /* groq */ `
-*[_type == "mochila" && defined(slug.current)] | order(coalesce(disponible, true) desc, _createdAt desc) {
+*[_type == "mochila" && defined(slug.current)] | order(coalesce(disponible, true) desc, coalesce(orderRank, "zzzzzz") asc, _createdAt desc) {
   referencia,
   "slug": slug.current,
   nombre,

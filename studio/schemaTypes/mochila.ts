@@ -1,4 +1,5 @@
 import { defineArrayMember, defineField, defineType } from 'sanity';
+import { orderRankField, orderRankOrdering } from '@sanity/orderable-document-list';
 
 /**
  * El formulario que ven las dueñas. Los títulos y descripciones están escritos para ellas, no para desarrolladores.
@@ -9,6 +10,7 @@ export const mochila = defineType({
   title: 'Mochila',
   type: 'document',
   fields: [
+    orderRankField({ type: 'mochila', newItemPosition: 'before' }),
     defineField({
       name: 'nombre',
       title: 'Nombre',
@@ -132,6 +134,7 @@ export const mochila = defineType({
     }),
   ],
   orderings: [
+    orderRankOrdering,
     { title: 'Más recientes', name: 'recientes', by: [{ field: '_createdAt', direction: 'desc' }] },
   ],
   preview: {
