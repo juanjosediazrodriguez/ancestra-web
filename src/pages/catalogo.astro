@@ -5,9 +5,10 @@ import { obtenerMochilas } from '../lib/catalogo';
 import { CATEGORIAS, NOMBRE_CATEGORIA } from '../lib/tipos';
 
 // "Ordenar" se quitó el 2026-10-20: sin precios definidos no aporta. La lógica sigue en src/lib/orden.ts (con pruebas).
+const MAX_VENDIDAS_EN_CATALOGO = 5;
 const mochilas = await obtenerMochilas();
 const disponibles = mochilas.filter((m) => m.disponible);
-const vendidas = mochilas.filter((m) => !m.disponible);
+const vendidas = mochilas.filter((m) => !m.disponible).slice(0, MAX_VENDIDAS_EN_CATALOGO);
 
 const categorias = [{ valor: '', texto: 'Todas' }, ...CATEGORIAS.map((c) => ({ valor: c, texto: NOMBRE_CATEGORIA[c] }))];
 ---

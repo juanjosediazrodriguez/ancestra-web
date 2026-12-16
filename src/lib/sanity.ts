@@ -29,6 +29,7 @@ const CONSULTA = /* groq */ `
   "descripcion": coalesce(descripcion, ""),
   medidas,
   "disponible": coalesce(disponible, true),
+  "_updatedAt": _updatedAt,
   "fotos": coalesce(fotos[defined(asset)]{
     asset, crop, hotspot,
     "alt": coalesce(alt, ""),
@@ -50,6 +51,7 @@ interface MochilaCruda extends Omit<Mochila, 'fotos' | 'comunidad' | 'tipo'> {
   comunidad?: string;
   /** Campo legado: documentos creados antes de mover Mostacilla al campo `comunidad`. */
   tipo?: string;
+  _updatedAt?: string;
   fotos: FotoCruda[];
 }
 
@@ -73,11 +75,14 @@ export async function mochilasDeSanity(): Promise<Mochila[]> {
   if (!cliente) return [];
   const crudas = await cliente.fetch<MochilaCruda[]>(CONSULTA);
 
-  return crudas.flatMap((m) => {
+  const disponibles: Mochila[] = [];
+  const vendidas: Array<{ mochila: Mochila; actualizada: string }> = [];
+
+  for (const m of crudas) {
     // El esquema lo impone el Studio, no la base: se descarta lo que no cumpla en vez de romper el build.
     if (!m.referencia || !m.nombre) {
       console.warn(`[sanity] Mochila omitida por datos incompletos: ${m.slug}`);
-      return [];
+      continue;
     }
     // Compatibilidad hacia atrás: documentos viejos con `tipo: 'mostacilla'` bajo otra comunidad pasan a `mostacilla`.
     const comunidadValida = CATEGORIAS.includes(m.comunidad as Categoria) ? (m.comunidad as Categoria) : null;
@@ -89,18 +94,28 @@ export async function mochilasDeSanity(): Promise<Mochila[]> {
           : comunidadValida;
     if (!comunidad) {
       console.warn(`[sanity] Mochila omitida por categoría inválida: ${m.slug}`);
-      return [];
+      continue;
     }
     // Solo `mostacilla` y `otro` pueden tener varias unidades; las comunidades indígenas siempre son pieza única.
     const permiteVarias = comunidad === 'mostacilla' || comunidad === 'otro';
     const tipo: TipoMochila = permiteVarias && m.tipo === 'mostacilla' ? 'mostacilla' : 'unica';
-    return [{
-      ...m,
+    const { _updatedAt, ...resto } = m;
+    const mochila: Mochila = {
+      ...resto,
       comunidad,
       tipo,
       colores: tipo === 'mostacilla' ? m.colores : [],
       precio: typeof m.precio === 'number' ? m.precio : null,
       fotos: m.fotos.map((f) => aFoto(f, m.nombre)),
-    }];
-  });
+    };
+    if (mochila.disponible) {
+      disponibles.push(mochila);
+    } else {
+      vendidas.push({ mochila, actualizada: _updatedAt ?? '' });
+    }
+  }
+
+  // Las vendidas se ordenan por fecha de última actualización (las vendidas más recientemente primero).
+  vendidas.sort((a, b) => b.actualizada.localeCompare(a.actualizada));
+  return [...disponibles, ...vendidas.map((v) => v.mochila)];
 }
