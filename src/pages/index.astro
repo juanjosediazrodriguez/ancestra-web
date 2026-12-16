@@ -3,7 +3,7 @@ import Base from '../layouts/Base.astro';
 import Patron from '../components/Patron.astro';
 import TarjetaMochila from '../components/TarjetaMochila.astro';
 import { numeroWhatsApp, obtenerMochilas } from '../lib/catalogo';
-import { CATEGORIAS, NOMBRE_CATEGORIA, type Categoria } from '../lib/tipos';
+import { NOMBRE_CATEGORIA } from '../lib/tipos';
 import { linkPersonalizada, numeroValido } from '../lib/whatsapp';
 
 const mochilas = await obtenerMochilas();
@@ -11,7 +11,10 @@ const disponibles = mochilas.filter((m) => m.disponible);
 const recientes = disponibles.slice(0, 4);
 const whatsappListo = numeroValido(numeroWhatsApp);
 
-const CATEGORIA_INFO: Record<Categoria, { numero: string; origen: string; texto: string; enlace: string }> = {
+const ESTILOS_PORTADA = ['wayuu', 'arhuaca', 'kankuama', 'mostacilla'] as const;
+type EstiloPortada = (typeof ESTILOS_PORTADA)[number];
+
+const CATEGORIA_INFO: Record<EstiloPortada, { numero: string; origen: string; texto: string; enlace: string }> = {
   wayuu: {
     numero: '01',
     origen: 'La Guajira',
@@ -39,8 +42,9 @@ const CATEGORIA_INFO: Record<Categoria, { numero: string; origen: string; texto:
 };
 
 const conteoCategoria = Object.fromEntries(
-  CATEGORIAS.map((c) => [c, disponibles.filter((m) => m.comunidad === c).length]),
-) as Record<Categoria, number>;
+  ESTILOS_PORTADA.map((c) => [c, disponibles.filter((m) => m.comunidad === c).length]),
+) as Record<EstiloPortada, number>;
+const conteoOtros = disponibles.filter((m) => m.comunidad === 'otro').length;
 
 const pasos = [
   { n: '01', titulo: 'Elige', texto: 'Arma tu carrito con las mochilas que te gusten. Las piezas únicas son exactamente las de la foto.' },
@@ -105,7 +109,7 @@ const pasos = [
       <h2 id="titulo-comunidades">Cuatro estilos tejidos a mano</h2>
       <p class="comunidades-pista" aria-hidden="true">Desliza para conocerlos →</p>
       <ul class="comunidades-lista">
-        {CATEGORIAS.map((c) => {
+        {ESTILOS_PORTADA.map((c) => {
           const info = CATEGORIA_INFO[c];
           const cantidad = conteoCategoria[c];
           return (
@@ -172,6 +176,12 @@ const pasos = [
           );
         })}
       </ul>
+      <p class="comunidades-otros">
+        <span>¿Buscas hamacas, llaveros o accesorios?</span>
+        <a href="/catalogo?comunidad=otro">
+          Ver Otros{conteoOtros > 0 ? ` (${conteoOtros})` : ''} <span aria-hidden="true">→</span>
+        </a>
+      </p>
     </div>
     <Patron color="var(--crema)" fondo="var(--terracota)" invertido />
   </section>
@@ -312,6 +322,18 @@ const pasos = [
     font-weight: 600; font-size: 0.95rem;
   }
   .comunidad-enlace .flecha { display: inline-block; transition: transform 0.2s; }
+  .comunidades-otros {
+    margin: 1.75rem 0 0;
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.4rem 0.85rem;
+    font-size: 0.95rem; color: var(--arena);
+  }
+  .comunidades-otros a {
+    color: var(--blanco); font-weight: 600; text-decoration: none;
+    border-bottom: 1.5px solid rgb(255 250 242 / 0.55); padding-bottom: 0.1rem;
+  }
+  @media (hover: hover) {
+    .comunidades-otros a:hover { border-color: var(--blanco); }
+  }
   @media (max-width: 640px) {
     .comunidades-interior { padding-block: 2.5rem; }
     .comunidades-pista {

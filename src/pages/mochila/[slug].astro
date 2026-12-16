@@ -3,7 +3,7 @@ import type { GetStaticPaths } from 'astro';
 import Base from '../../layouts/Base.astro';
 import TarjetaMochila from '../../components/TarjetaMochila.astro';
 import { numeroWhatsApp, obtenerMochilas } from '../../lib/catalogo';
-import { NOMBRE_CATEGORIA, type Mochila } from '../../lib/tipos';
+import { COMUNIDADES, NOMBRE_CATEGORIA, type Comunidad, type Mochila } from '../../lib/tipos';
 import { formatearPrecio, linkConsulta, numeroValido } from '../../lib/whatsapp';
 
 // Una página estática por mochila, generada al construir el sitio.
@@ -29,10 +29,16 @@ interface Props {
 const { mochila, otras } = Astro.props;
 const principal = mochila.fotos[0];
 const esUnica = mochila.tipo === 'unica';
-const esMostacilla = mochila.comunidad === 'mostacilla';
+const esComunidad = COMUNIDADES.includes(mochila.comunidad as Comunidad);
 const whatsappListo = numeroValido(numeroWhatsApp);
 const categoria = NOMBRE_CATEGORIA[mochila.comunidad];
-const descripcionSeo = mochila.descripcion || (esMostacilla ? 'Mochila de mostacilla hecha a mano.' : `Mochila ${categoria} hecha a mano.`);
+const descripcionSeo =
+  mochila.descripcion ||
+  (mochila.comunidad === 'otro'
+    ? 'Accesorio artesanal de Ancestra hecho a mano.'
+    : mochila.comunidad === 'mostacilla'
+      ? 'Mochila de mostacilla hecha a mano.'
+      : `Mochila ${categoria} hecha a mano.`);
 ---
 
 <Base
@@ -95,7 +101,7 @@ const descripcionSeo = mochila.descripcion || (esMostacilla ? 'Mochila de mostac
       </div>
 
       <div class="detalle">
-        <span class="sobretitulo">{esUnica ? `${categoria} · Pieza única` : 'Mostacilla'}</span>
+        <span class="sobretitulo">{esUnica ? `${categoria} · Pieza única` : categoria}</span>
         <h1>{mochila.nombre}</h1>
         <p class="precio">{formatearPrecio(mochila.precio)}</p>
 
@@ -148,10 +154,10 @@ const descripcionSeo = mochila.descripcion || (esMostacilla ? 'Mochila de mostac
         <dl class="datos">
           {mochila.descripcion && (<><dt>Descripción</dt><dd>{mochila.descripcion}</dd></>)}
           {mochila.medidas && (<><dt>Medidas</dt><dd>{mochila.medidas}</dd></>)}
-          {esMostacilla ? (
-            <><dt>Categoría</dt><dd>Mostacilla</dd></>
-          ) : (
+          {esComunidad ? (
             <><dt>Comunidad</dt><dd>{categoria}</dd></>
+          ) : (
+            <><dt>Categoría</dt><dd>{categoria}</dd></>
           )}
           <dt>Referencia</dt><dd>{mochila.referencia}</dd>
           <dt>Envío</dt><dd>Por Servientrega a toda Colombia y a México. Se cotiza por WhatsApp según tu ciudad.</dd>

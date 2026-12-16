@@ -8,8 +8,8 @@ export const NOMBRE_COMUNIDAD: Record<Comunidad, string> = {
   kankuama: 'Kankuama',
 };
 
-/** Todas las categorías del catálogo: 3 comunidades (piezas únicas) + Mostacilla (varias unidades). */
-export const CATEGORIAS = ['wayuu', 'arhuaca', 'kankuama', 'mostacilla'] as const;
+/** Todas las categorías del catálogo: 3 comunidades, Mostacilla y Otros (hamacas, llaveros, accesorios). */
+export const CATEGORIAS = ['wayuu', 'arhuaca', 'kankuama', 'mostacilla', 'otro'] as const;
 export type Categoria = (typeof CATEGORIAS)[number];
 
 export const NOMBRE_CATEGORIA: Record<Categoria, string> = {
@@ -17,6 +17,7 @@ export const NOMBRE_CATEGORIA: Record<Categoria, string> = {
   arhuaca: 'Arhuaca',
   kankuama: 'Kankuama',
   mostacilla: 'Mostacilla',
+  otro: 'Otros',
 };
 
 /**

@@ -80,18 +80,20 @@ export async function mochilasDeSanity(): Promise<Mochila[]> {
       return [];
     }
     // Compatibilidad hacia atrás: documentos viejos con `tipo: 'mostacilla'` bajo otra comunidad pasan a `mostacilla`.
-    const esCategoriaMostacilla = m.comunidad === 'mostacilla' || m.tipo === 'mostacilla';
-    const comunidad: Categoria | null = esCategoriaMostacilla
-      ? 'mostacilla'
-      : CATEGORIAS.includes(m.comunidad as Categoria)
-        ? (m.comunidad as Categoria)
-        : null;
+    const comunidadValida = CATEGORIAS.includes(m.comunidad as Categoria) ? (m.comunidad as Categoria) : null;
+    const comunidad: Categoria | null =
+      comunidadValida === 'mostacilla' || comunidadValida === 'otro'
+        ? comunidadValida
+        : m.tipo === 'mostacilla'
+          ? 'mostacilla'
+          : comunidadValida;
     if (!comunidad) {
       console.warn(`[sanity] Mochila omitida por categoría inválida: ${m.slug}`);
       return [];
     }
-    // Solo las de categoría `mostacilla` pueden tener varias unidades; el resto siempre es pieza única.
-    const tipo: TipoMochila = comunidad === 'mostacilla' && m.tipo === 'mostacilla' ? 'mostacilla' : 'unica';
+    // Solo `mostacilla` y `otro` pueden tener varias unidades; las comunidades indígenas siempre son pieza única.
+    const permiteVarias = comunidad === 'mostacilla' || comunidad === 'otro';
+    const tipo: TipoMochila = permiteVarias && m.tipo === 'mostacilla' ? 'mostacilla' : 'unica';
     return [{
       ...m,
       comunidad,

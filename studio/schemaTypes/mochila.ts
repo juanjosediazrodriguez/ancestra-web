@@ -44,13 +44,14 @@ export const mochila = defineType({
       name: 'comunidad',
       title: 'Categoría',
       type: 'string',
-      description: 'Wayuu, Arhuaca y Kankuama siempre son piezas únicas. En Mostacilla puedes indicar si es única o hay varias unidades.',
+      description: 'Wayuu, Arhuaca y Kankuama siempre son piezas únicas. En Mostacilla y Otros puedes indicar si es única o hay varias unidades.',
       options: {
         list: [
           { title: 'Wayuu', value: 'wayuu' },
           { title: 'Arhuaca', value: 'arhuaca' },
           { title: 'Kankuama', value: 'kankuama' },
           { title: 'Mostacilla', value: 'mostacilla' },
+          { title: 'Otros (llaveros, hamacas, accesorios)', value: 'otro' },
         ],
         layout: 'radio',
       },
@@ -69,11 +70,11 @@ export const mochila = defineType({
         layout: 'radio',
       },
       initialValue: 'unica',
-      hidden: ({ document }) => document?.comunidad !== 'mostacilla',
+      hidden: ({ document }) => document?.comunidad !== 'mostacilla' && document?.comunidad !== 'otro',
       validation: (r) =>
         r.custom((valor, ctx) =>
-          ctx.document?.comunidad === 'mostacilla' && !valor
-            ? 'Indica si esta mochila de mostacilla es pieza única o tiene varias unidades.'
+          (ctx.document?.comunidad === 'mostacilla' || ctx.document?.comunidad === 'otro') && !valor
+            ? 'Indica si este producto es pieza única o tiene varias unidades.'
             : true,
         ),
     }),
@@ -84,7 +85,8 @@ export const mochila = defineType({
       of: [defineArrayMember({ type: 'string' })],
       options: { layout: 'tags' },
       description: 'Opcional. Si este modelo viene en varios colores, escribe cada color y presiona Enter.',
-      hidden: ({ document }) => document?.comunidad !== 'mostacilla' || document?.tipo !== 'mostacilla',
+      hidden: ({ document }) =>
+        (document?.comunidad !== 'mostacilla' && document?.comunidad !== 'otro') || document?.tipo !== 'mostacilla',
     }),
     defineField({
       name: 'precio',
