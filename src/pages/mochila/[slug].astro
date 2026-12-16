@@ -39,12 +39,30 @@ const descripcionSeo =
     : mochila.comunidad === 'mostacilla'
       ? 'Mochila de mostacilla hecha a mano.'
       : `Mochila ${categoria} hecha a mano.`);
+const baseSitio = Astro.site ?? new URL('https://mochilasancestra.com');
+const datosProducto: Record<string, unknown> = {
+  '@context': 'https://schema.org',
+  '@type': 'Product',
+  name: mochila.nombre,
+  sku: mochila.referencia,
+  description: descripcionSeo,
+  category: categoria,
+  brand: { '@type': 'Brand', name: 'Ancestra' },
+  ...(mochila.fotos.length > 0 && { image: mochila.fotos.map((f) => new URL(f.url, baseSitio).href) }),
+  offers: {
+    '@type': 'Offer',
+    url: new URL(`/mochila/${encodeURIComponent(mochila.slug)}`, baseSitio).href,
+    availability: mochila.disponible ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
+    ...(mochila.precio !== null && { priceCurrency: 'COP', price: mochila.precio }),
+  },
+};
 ---
 
 <Base
   titulo={mochila.nombre}
   descripcion={descripcionSeo}
   imagen={principal ? { url: principal.social, alt: principal.alt } : undefined}
+  datosEstructurados={datosProducto}
 >
   <div class="contenedor">
     <nav class="migas" aria-label="Ruta">

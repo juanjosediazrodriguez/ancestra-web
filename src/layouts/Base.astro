@@ -13,6 +13,10 @@ interface Props {
   imagen?: { url: string; alt: string };
   /** Si el encabezado va encima de una foto (portada), empieza transparente. */
   encabezadoSobreFoto?: boolean;
+  /** Datos estructurados adicionales (JSON-LD) para buscadores, ej. esquema Product. */
+  datosEstructurados?: Record<string, unknown>;
+  /** Evita que buscadores indexen páginas utilitarias como el carrito o 404. */
+  noindex?: boolean;
 }
 
 const {
@@ -20,16 +24,34 @@ const {
   descripcion = 'Mochilas tejidas a mano por artesanos wayuu, arhuacos y kankuamos. Envíos a toda Colombia y México.',
   imagen,
   encabezadoSobreFoto = false,
+  datosEstructurados,
+  noindex = false,
 } = Astro.props;
 const tituloCompleto = titulo === 'Inicio' ? 'Ancestra · Arte & Tradición' : `${titulo} · Ancestra`;
 const ruta = Astro.url.pathname;
 const actual = (href: string) => (href === '/' ? ruta === '/' : ruta.startsWith(href));
-// Open Graph exige URLs absolutas. Astro.site sale de SITE_URL (ver astro.config.mjs).
+// Open Graph y JSON-LD exigen URLs absolutas. Astro.site sale de SITE_URL (ver astro.config.mjs).
+const origenSitio = Astro.site ?? new URL('https://mochilasancestra.com');
 const urlCanonica = new URL(ruta, Astro.site ?? Astro.url).href;
 const imagenSocial = imagen ?? { url: '/og-ancestra.jpg', alt: 'Ancestra · Arte & Tradición' };
 const urlImagen = new URL(imagenSocial.url, Astro.site ?? Astro.url).href;
 const tipoImagen = urlImagen.toLowerCase().endsWith('.svg') ? 'image/svg+xml' : 'image/jpeg';
 const whatsappListo = numeroValido(numeroWhatsApp);
+const jsonLdMarca = JSON.stringify({
+  '@context': 'https://schema.org',
+  '@type': 'Organization',
+  name: 'Ancestra · Arte & Tradición',
+  alternateName: 'Mochilas Ancestra',
+  url: origenSitio.origin,
+  logo: new URL('/logo-sol.png', origenSitio).href,
+  sameAs: [
+    'https://www.instagram.com/mochilasancestra/',
+    'https://www.tiktok.com/@mochilasancestra',
+  ],
+}).replace(/</g, '\\u003c');
+const jsonLdExtra = datosEstructurados
+  ? JSON.stringify(datosEstructurados).replace(/</g, '\\u003c')
+  : null;
 const enlaces = [
   { href: '/', texto: 'Inicio' },
   { href: '/catalogo', texto: 'Catálogo' },
@@ -47,6 +69,7 @@ const enlaces = [
     <link rel="apple-touch-icon" href="/favicon.png" />
     <title>{tituloCompleto}</title>
     <meta name="description" content={descripcion} />
+    {noindex && <meta name="robots" content="noindex, follow" />}
     <link rel="canonical" href={urlCanonica} />
     <meta property="og:type" content={imagen ? 'product' : 'website'} />
     <meta property="og:site_name" content="Ancestra" />
@@ -61,6 +84,8 @@ const enlaces = [
     <meta property="og:image:height" content="420" />
     <meta property="og:image:alt" content={imagenSocial.alt} />
     <meta name="twitter:card" content="summary_large_image" />
+    <script is:inline type="application/ld+json" set:html={jsonLdMarca} />
+    {jsonLdExtra && <script is:inline type="application/ld+json" set:html={jsonLdExtra} />}
     <!-- Marca que hay JS antes de pintar, para que las animaciones no escondan contenido sin JS -->
     <script is:inline>document.documentElement.classList.add('js');</script>
   </head>
